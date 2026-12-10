@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>แผนเงินหลังเกษียณ (Money Architecture V2)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Prompt:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#f2f5f7; --surface:#ffffff; --surface2:#eaf0f3; --ink:#142228; --muted:#53666f; --line:#d3dde2;
+  --accent:#2b7ba6; --accent-ink:#ffffff; --accent-soft:#dbebf4;
+  --good:#277a4c; --good-soft:#ddf0e5; --warn:#a85f00; --warn-soft:#fbeed6; --bad:#b8352b; --bad-soft:#f8e0dd;
+  --prop:#6f42a8; --prop-soft:#ece3f6;
+  --c-income:#2b7ba6; --c-pay:#3a9a76; --c-exp:#d0662b; --c-bal:#142228;
+  --f-body:"IBM Plex Sans Thai","Sarabun","Thonburi",system-ui,sans-serif;
+  --f-head:"Prompt","IBM Plex Sans Thai","Thonburi",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1a1f; --surface:#162830; --surface2:#1c343e; --ink:#e6eef1; --muted:#9bb0b9; --line:#2b4452;
+  --accent:#3f8fbb; --accent-ink:#ffffff; --accent-soft:#1c3a4a;
+  --good:#6cc995; --good-soft:#1a3b2b; --warn:#e6a94d; --warn-soft:#3b2e13; --bad:#f08379; --bad-soft:#44241f;
+  --prop:#b99be3; --prop-soft:#30244a;
+  --c-income:#5fb0d8; --c-pay:#5cc08a; --c-exp:#f08a55; --c-bal:#e6eef1; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a1f; --surface:#162830; --surface2:#1c343e; --ink:#e6eef1; --muted:#9bb0b9; --line:#2b4452;
+  --accent:#3f8fbb; --accent-ink:#ffffff; --accent-soft:#1c3a4a;
+  --good:#6cc995; --good-soft:#1a3b2b; --warn:#e6a94d; --warn-soft:#3b2e13; --bad:#f08379; --bad-soft:#44241f;
+  --prop:#b99be3; --prop-soft:#30244a;
+  --c-income:#5fb0d8; --c-pay:#5cc08a; --c-exp:#f08a55; --c-bal:#e6eef1; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:20;background:var(--bg)}
+[hidden]{display:none!important}
+.wrap{max-width:1260px;margin:0 auto}
+h1,h2,h3,h4{font-family:var(--f-head);font-weight:600;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;padding:20px 0 14px}
+.top h1{font-size:1.45rem;line-height:1.2}
+.top .sub{color:var(--muted);font-size:.82rem;margin-top:3px}
+.nameBox{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nameBox input{font-family:var(--f-head);font-weight:500;font-size:1.05rem;border:0;border-bottom:2px solid var(--line);background:transparent;padding:4px 0;min-width:0;width:min(340px,100%)}
+.nameBox input:focus{outline:none;border-color:var(--accent)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:5px;padding:7px 12px;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sm{padding:4px 9px;min-height:30px;font-size:.84rem}
+.btn.danger.armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.kpi{background:var(--surface);padding:10px 14px;min-width:0}
+.kpi span{display:block;color:var(--muted);font-size:.78rem}
+.kpi b{display:block;font-family:var(--f-head);font-weight:600;font-size:1.28rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi small{color:var(--muted);font-size:.76rem}
+.kpi.bad b{color:var(--bad)} .kpi.good b{color:var(--good)} .kpi.warn b{color:var(--warn)}
+
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--bg);display:flex;gap:4px;padding:12px 0 0;margin-top:6px;border-bottom:2px solid var(--line);overflow-x:auto}
+.tab-btn{border:0;background:transparent;padding:9px 16px;cursor:pointer;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab-btn[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.tab{padding-top:18px}
+
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:5px;min-width:0}
+.ph{background:var(--accent);color:var(--accent-ink);font-family:var(--f-head);font-weight:500;padding:8px 12px;border-radius:4px 4px 0 0;font-size:.95rem}
+.pb{padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.pb.one{grid-template-columns:1fr}
+.f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.f>span,.lab{font-size:.78rem;color:var(--muted)}
+.f input,.f select,.cell input,.cell select{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:6px 8px;min-height:36px;width:100%;min-width:0}
+.f.calc b{background:var(--surface2);border-radius:4px;padding:6px 8px;min-height:36px;display:flex;align-items:center;font-variant-numeric:tabular-nums;font-weight:600}
+.f.calc.big b{background:var(--accent-soft);color:var(--accent)}
+.note{grid-column:1/-1;font-size:.8rem;color:var(--muted);margin:0}
+.wide{grid-column:1/-1}
+.cell{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th{background:var(--surface2);font-weight:500;font-size:.8rem;color:var(--muted);position:sticky;top:0;z-index:2}
+.tbl td:first-child,.tbl th:first-child{text-align:left}
+.tbl input{border:1px solid var(--line);background:var(--surface);border-radius:3px;padding:4px 6px;width:100%;min-width:70px;text-align:right}
+.tbl td.t input{text-align:left;min-width:150px}
+.scroll{overflow-x:auto;max-width:100%}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}
+.chk{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-size:.9rem}
+.chk input{width:18px;height:18px}
+.sumtbl{margin-bottom:16px}
+
+/* Policy Card */
+.pol{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;margin-bottom:18px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.pol.prop{border-left-color:var(--prop)}
+.polh{display:flex;flex-wrap:wrap;gap:10px;padding:10px 12px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line)}
+.polt,.polc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.polt input,.polt select{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:6px 8px;min-height:36px;min-width:0}
+.polt .nm{font-family:var(--f-head);font-weight:500;width:min(280px,100%)}
+.polt .co-sel{width:min(260px,100%)}
+.polt .co-cus{width:min(200px,100%)}
+.polc select{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:6px 8px;min-height:36px}
+.tag{font-size:.75rem;padding:2px 8px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:500;white-space:nowrap}
+.pol.prop .tag{background:var(--prop-soft);color:var(--prop)}
+.pols{padding:7px 12px;color:var(--muted);font-size:.85rem;background:var(--surface2);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
+.polb{padding:14px;display:grid;gap:16px}
+
+/* Date picker bar inside policy */
+.datebar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;background:var(--surface2);padding:10px 12px;border-radius:5px;border:1px solid var(--line)}
+.dgroup{display:flex;flex-direction:column;gap:4px}
+.dgroup .dtitle{font-size:.8rem;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px}
+.dwheel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dwheel select{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:5px 8px;min-height:36px;cursor:pointer}
+.dwheel select.dd{width:76px}
+.dwheel select.mm{width:138px}
+.dwheel select.yy{width:106px}
+.dwheel select.mode{width:min(260px,100%)}
+.dmeta{font-size:.78rem;color:var(--accent);font-weight:500}
+
+.sec{border-top:1px dashed var(--line);padding-top:12px}
+.sec h4{font-size:.96rem;margin-bottom:4px}
+.sec .hint{color:var(--muted);font-size:.8rem;margin:0 0 8px}
+.rows{display:grid;gap:8px}
+.rbox{background:var(--surface2);border-radius:5px;padding:9px;border:1px solid var(--line)}
+.rrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;align-items:end}
+.rrow .aft{flex-direction:row;align-items:center;gap:6px;padding-bottom:6px}
+.rrow .aft input{width:18px;height:18px;min-height:0}
+.rprev{margin-top:6px;padding-top:5px;border-top:1px dashed var(--line);font-size:.78rem;color:var(--good);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.rprev.warn{color:var(--warn)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.preset-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding:8px;background:var(--accent-soft);border-radius:5px}
+.preset-grp .plab{font-size:.78rem;font-weight:600;color:var(--accent);margin-right:4px}
+
+.grid-d summary{cursor:pointer;font-weight:500;padding:4px 0}
+.grid-d .scroll{max-height:360px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:4px}
+.grid-d td input.ov{border-color:var(--accent);background:var(--accent-soft)}
+.paste{display:grid;gap:6px;margin-top:10px}
+.paste textarea{width:100%;min-height:74px;border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:8px;font-family:monospace;font-size:.82rem}
+
+/* Cashflow table & schedule badges */
+.cf .scroll{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+.cf td.neg{color:var(--bad)} .cf td.pos{color:var(--good)}
+.cf tr.pre td{color:var(--muted);background:var(--surface2)}
+.cf tr.run td{background:var(--bad-soft)}
+.cf tr.life td{border-top:2px solid var(--ink)}
+.cf tr.tot td{font-weight:600;background:var(--surface2);position:sticky;bottom:0;z-index:2}
+.cf td.key{font-weight:600}
+.cf td.dt-cell{text-align:left;white-space:normal;min-width:210px;max-width:320px;font-size:.8rem;line-height:1.35}
+.dpill{display:inline-block;background:var(--good-soft);color:var(--good);border:1px solid rgba(39,122,76,.22);border-radius:4px;padding:1px 6px;margin:1px 3px 1px 0;font-size:.76rem;white-space:nowrap}
+.dpill.prop{background:var(--prop-soft);color:var(--prop);border-color:rgba(111,66,168,.25)}
+
+.sched-box{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:18px}
+.sched-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sched-head select{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:5px 8px;min-height:34px}
+.sched-scroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-top:18px}
+.chartbox{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:12px;min-width:0}
+.chartbox h3{font-size:.95rem;margin-bottom:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.legend i.ln{height:3px;vertical-align:3px}
+svg text{font-family:var(--f-body);fill:var(--muted);font-size:11px}
+svg .tt{fill:var(--ink);font-weight:500}
+
+.headline{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:14px 16px;font-size:1.02rem;margin-bottom:16px}
+.cmp{width:100%;max-width:780px}
+.cmp td:first-child{white-space:normal}
+.pps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:10px}
+.pp{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:12px 14px;display:grid;gap:6px;align-content:start}
+.pp h4{font-size:1rem}
+.pp p{margin:0;font-size:.9rem}
+.pp .ap{background:var(--surface2);padding:8px 10px;border-radius:4px}
+.pp .ask{color:var(--muted)}
+.sev{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 9px;border-radius:10px;margin-right:8px}
+.sev.hi{background:var(--bad-soft);color:var(--bad)} .sev.mid{background:var(--warn-soft);color:var(--warn)} .sev.lo{background:var(--good-soft);color:var(--good)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.mgrid .f.calc b{font-size:1.05rem}
+.sech{font-size:1.1rem;margin:22px 0 4px}
+.io{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:12px;margin-bottom:14px;display:grid;gap:8px}
+.io textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:8px;font-size:.8rem}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:4px;z-index:30;font-size:.9rem}
+.foot{margin-top:28px;color:var(--muted);font-size:.8rem;max-width:85ch}
+@media (max-width:560px){.kpi b{font-size:1.1rem}.tab-btn{padding:9px 11px}}
+@media (prefers-reduced-motion:no-preference){.btn{transition:border-color .12s}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="nameBox">
+      <h1>แผนเงินหลังเกษียณ</h1>
+      <div class="sub">ระบบวางแผนกระแสเงินสด &amp; วิเคราะห์กรมธรรม์ประกันชีวิต · By Mr.money architecture</div>
+      <input id="caseName" data-b="p.name" data-t="s" placeholder="ชื่อลูกค้า / เคส" aria-label="ชื่อลูกค้า" style="margin-top:6px">
+    </div>
+    <div class="acts">
+      <button class="btn" data-act="copyJSON">คัดลอกข้อมูลเคส</button>
+      <button class="btn" data-act="openLoad">วางข้อมูลเคส</button>
+      <button class="btn danger" data-act="reset" id="btnReset">โหลดตัวอย่างใหม่</button>
+    </div>
+  </header>
+
+  <div class="io" id="io" hidden>
+    <b id="iotitle">ข้อมูลเคส (JSON)</b>
+    <textarea id="iotext" spellcheck="false" aria-label="ข้อมูลเคส"></textarea>
+    <div class="acts">
+      <button class="btn pri" data-act="applyJSON">โหลดข้อมูลนี้</button>
+      <button class="btn" data-act="copyBox">คัดลอก</button>
+      <button class="btn" data-act="closeIO">ปิด</button>
+    </div>
+  </div>
+
+  <section class="kpis" id="kpis" aria-live="polite"></section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn" role="tab" data-tab="profile">1. ข้อมูลลูกค้า</button>
+    <button class="tab-btn" role="tab" data-tab="policy">2. กรมธรรม์ &amp; เงื่อนไขคืนเงิน</button>
+    <button class="tab-btn" role="tab" data-tab="cashflow">3. กระแสเงินสด &amp; ปฏิทินเงินคืน</button>
+    <button class="tab-btn" role="tab" data-tab="analysis">4. วิเคราะห์และแผนขาย</button>
+  </nav>
+
+  <section class="tab" id="tab-profile">
+    <div class="panels" id="panels"></div>
+  </section>
+
+  <section class="tab" id="tab-policy" hidden>
+    <div class="toolbar">
+      <button class="btn pri" data-act="addPol:exist">+ กรมธรรม์เดิมของลูกค้า</button>
+      <button class="btn" data-act="addPol:prop" style="border-color:var(--prop);color:var(--prop)">+ ข้อเสนอใหม่</button>
+      <label class="chk"><input type="checkbox" data-b="incProp" data-t="c"> รวมข้อเสนอในตารางกระแสเงินสด</label>
+    </div>
+    <div class="scroll sumtbl"><table class="tbl" id="polSum"></table></div>
+    <div id="polList"></div>
+  </section>
+
+  <section class="tab cf" id="tab-cashflow" hidden>
+    <div class="toolbar">
+      <label class="chk"><input type="checkbox" data-b="incProp" data-t="c"> รวมข้อเสนอ</label>
+      <label class="chk"><input type="checkbox" id="detailCols"> แสดงรายละเอียดรายรับ</label>
+      <label class="chk"><input type="checkbox" id="showDateCol" checked> แสดงวัน/เดือนที่รับเงินคืนในตาราง</label>
+      <button class="btn" data-act="copyTable">คัดลอกตาราง (วางใน Excel / Numbers)</button>
+    </div>
+    <div class="scroll"><table class="tbl" id="cfTable"></table></div>
+
+    <div class="sched-box">
+      <div class="sched-head">
+        <div>
+          <h3 style="font-size:1rem">ปฏิทินรายการรับเงินคืนจากประกัน (แยกตามวัน-เดือน-ปี พ.ศ.)</h3>
+          <p class="note">ดึงวันและเดือนจากวันเริ่มทำสัญญา (หรือวันที่กำหนดรับเอง) ของแต่ละกรมธรรม์อัตโนมัติ</p>
+        </div>
+        <div class="acts">
+          <select id="schedFilter" aria-label="กรองช่วงเวลาเงินคืน">
+            <option value="all">แสดงทุกปี (ตั้งแต่ปัจจุบัน)</option>
+            <option value="post">เฉพาะช่วงหลังเกษียณเป็นต้นไป</option>
+          </select>
+          <button class="btn sm" data-act="copySched">คัดลอกปฏิทินเงินคืน</button>
+        </div>
+      </div>
+      <div class="sched-scroll"><table class="tbl" id="schedTable"></table></div>
+    </div>
+
+    <div class="charts">
+      <div class="chartbox"><h3>รายรับและรายจ่ายรายปี หลังเกษียณ</h3>
+        <div class="legend"><span><i style="background:var(--c-income)"></i>รายรับหลังเกษียณ</span><span><i style="background:var(--c-pay)"></i>เงินคืนจากประกัน</span><span><i class="ln" style="background:var(--c-exp)"></i>รายจ่าย + เบี้ย</span></div>
+        <div id="ch1"></div></div>
+      <div class="chartbox"><h3>เงินสภาพคล่องสะสมหลังเกษียณ</h3>
+        <div class="legend"><span><i class="ln" style="background:var(--c-bal)"></i>เฉพาะกรมธรรม์เดิม</span><span><i class="ln" style="background:var(--prop)"></i>รวมข้อเสนอ</span></div>
+        <div id="ch2"></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-analysis" hidden>
+    <div id="analysis"></div>
+  </section>
+
+  <p class="foot">สมมติฐาน: เงินสภาพคล่องไม่คิดดอกเบี้ย (ตัวเลขจึงระมัดระวัง) · เงินสดเข้าออกก่อนอายุเกษียณถือว่าจ่ายจากเงินเดือน จึงไม่นับในยอดคงเหลือ · เงินต้นที่นำไปลงทุนไม่ถูกถอนใช้ นอกจากในแถว "รวมเงินต้น" · ตัวเลขเป็นการประมาณเพื่อการวางแผน ไม่ใช่ใบเสนอราคาหรือคำแนะนำทางกฎหมาย</p>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/*CORE*/
+const MAXAGE=99;
+const SEV=[[0,30],[1,90],[3,180],[6,240],[10,300],[20,400]];
+const EXP_DEF=[['par','ค่าใช้จ่ายพ่อ-แม่',0],['kid','ค่าใช้จ่ายลูก',0],['debt','ภาระหนี้สิน',0],['fam','ค่าใช้จ่ายครอบครัว',0],['self','ค่าใช้จ่ายส่วนตัว',360000],['trip','ท่องเที่ยว',0],['hprem','ค่าเบี้ยประกันสุขภาพ',0],['opd','ค่ารักษาพยาบาล OPD',0],['oth','อื่นๆ',0]];
+
+/* รายชื่อบริษัทประกันชีวิตในประเทศไทยทั้งหมด (ครบทุกบริษัท + บริษัทเดิมที่ลูกค้าอาจถืออยู่) */
+const THAI_INSURERS=[
+  'บมจ. เมืองไทยประกันชีวิต',
+  'บมจ. เอไอเอ (AIA)',
+  'บมจ. ไทยประกันชีวิต',
+  'บมจ. กรุงไทย-แอกซ่า ประกันชีวิต',
+  'บมจ. อลิอันซ์ อยุธยา ประกันชีวิต',
+  'บมจ. ไทยสมุทรประกันชีวิต',
+  'บมจ. กรุงเทพประกันชีวิต',
+  'บมจ. พรูเด็นเชียล ประกันชีวิต (ประเทศไทย)',
+  'บมจ. เอฟดับบลิวดี ประกันชีวิต (FWD)',
+  'บมจ. โตเกียวมารีนประกันชีวิต (ประเทศไทย)',
+  'บมจ. ซัมซุง ประกันชีวิต (ประเทศไทย)',
+  'บมจ. เจนเนอราลี่ ประกันชีวิต (ไทยแลนด์)',
+  'บมจ. ชับบ์ ไลฟ์ แอสชัวรันซ์',
+  'บมจ. ทิพยประกันชีวิต',
+  'บมจ. ฟิลลิปประกันชีวิต',
+  'บมจ. แรบบิท ประกันชีวิต',
+  'บมจ. แมนูไลฟ์ ประกันชีวิต (ประเทศไทย)',
+  'บมจ. เอ็ม บี เค ไลฟ์ ประกันชีวิต',
+  'บมจ. สหประกันชีวิต',
+  'บมจ. อาคเนย์ประกันชีวิต (กรมธรรม์เดิม)',
+  'บมจ. ไทยพาณิชย์ประกันชีวิต / SCB Life (กรมธรรม์เดิม)',
+  'อื่นๆ (พิมพ์ระบุชื่อบริษัทเอง)'
+];
+
+const MONTHS_TH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const MONTHS_SHORT=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+function fmtThaiDate(d,m,y,shortM=false){
+  const dd=+d||1, mm=Math.min(12,Math.max(1,+m||1));
+  const mTxt=shortM?MONTHS_SHORT[mm-1]:MONTHS_TH[mm-1];
+  return y!=null?`${dd} ${mTxt} ${y}`:`${dd} ${mTxt}`;
+}
+
+function getPolPayDate(pl){
+  if(pl.payDateMode==='custom') return {d:+pl.payDay||1, m:+pl.payMonth||1};
+  return {d:+pl.startDay||1, m:+pl.startMonth||1};
+}
+
+function normalizePolicy(pl, P){
+  const baseY=P?P.baseYear:2569;
+  const ageN=P?P.ageNow:51;
+  const pf=pl.pf!=null?+pl.pf:ageN;
+  const defStartYear=baseY - Math.max(0, ageN - pf);
+  pl.co=pl.co||'บมจ. เมืองไทยประกันชีวิต';
+  pl.coCustom=pl.coCustom||'';
+  pl.startDay=+pl.startDay||15;
+  pl.startMonth=+pl.startMonth||5;
+  pl.startYear=+pl.startYear||defStartYear;
+  pl.payDateMode=pl.payDateMode||'anniv';
+  pl.payDay=+pl.payDay||pl.startDay;
+  pl.payMonth=+pl.payMonth||pl.startMonth;
+  pl.rules=(pl.rules||[]).map(r=>({
+    refBy:r.refBy||'age',
+    f:r.f===undefined?null:r.f,
+    t:r.t===undefined?null:r.t,
+    ev:Math.max(1,Math.floor(+r.ev||1)),
+    v:+r.v||0,
+    base:r.base||'sa0',
+    aft:!!r.aft,
+    note:r.note||''
+  }));
+  pl.steps=pl.steps||[];
+  pl.ov=pl.ov||{};
+  return pl;
+}
+
+function normalizeState(raw){
+  const def=defaultState();
+  const S=Object.assign({},def,raw||{});
+  S.p=Object.assign({},def.p,(raw&&raw.p)||{});
+  S.exp=Array.isArray(raw&&raw.exp)?raw.exp:def.exp;
+  S.eld=Array.isArray(raw&&raw.eld)?raw.eld:def.eld;
+  S.pol=(Array.isArray(raw&&raw.pol)?raw.pol:def.pol).map(pl=>normalizePolicy(Object.assign({},pl),S.p));
+  return S;
+}
+
+function defaultState(){
+  const s={v:2,incProp:true,
+    p:{name:'ลูกค้าตัวอย่าง',baseYear:2569,ageNow:51,retireAge:55,lifeExp:85,curSalary:120000,finalSalary:150000,infl:0,
+       service:6,pvdOld:500000,empPct:5,erPct:5,pvdRet:5,pvdGrow:3,ssYears:30,
+       rmf:1000000,ltf:0,ssf:0,esg:0,invest:3000000,investRet:4,house:0,car:0,land:0,
+       occ:0,div:0,rent:0,oth:0},
+    exp:EXP_DEF.map(([k,l,a])=>({k,l,amt:a,from:null,to:null})),
+    eld:[{a:60,m:600},{a:70,m:700},{a:80,m:800},{a:90,m:900},{a:91,m:1000}],
+    pol:[
+      {id:1,name:'ออมทรัพย์เกษียณ (ตัวอย่าง)',co:'บมจ. เมืองไทยประกันชีวิต',coCustom:'',kind:'exist',cat:'saving',
+       startDay:15,startMonth:6,startYear:2565,payDateMode:'anniv',payDay:15,payMonth:6,
+       sa0:1000000,prem:60000,pf:47,pt:60,end:85,paid:240000,open:true,
+       rules:[
+         {refBy:'age',f:56,t:60,ev:1,v:5,base:'sa0',aft:false,note:'คืนระหว่างสัญญา'},
+         {refBy:'age',f:0,t:84,ev:1,v:6,base:'sa0',aft:true,note:'คืนหลังจ่ายเบี้ยครบ'},
+         {refBy:'age',f:85,t:85,ev:1,v:100,base:'sa0',aft:false,note:'ครบสัญญา'}
+       ],steps:[],ov:{}},
+      {id:2,name:'บำนาญขั้นบันได (ข้อเสนอตัวอย่าง)',co:'บมจ. เมืองไทยประกันชีวิต',coCustom:'',kind:'prop',cat:'pension',
+       startDay:20,startMonth:11,startYear:2569,payDateMode:'anniv',payDay:20,payMonth:11,
+       sa0:2000000,prem:250000,pf:51,pt:54,end:90,paid:0,open:true,
+       rules:[
+         {refBy:'age',f:60,t:60,ev:1,v:15,base:'sa0',aft:false,note:'เงินก้อนครบอายุ 60'},
+         {refBy:'age',f:61,t:70,ev:1,v:10,base:'sa0',aft:false,note:'บำนาญขั้นที่ 1'},
+         {refBy:'age',f:71,t:80,ev:1,v:15,base:'sa0',aft:false,note:'บำนาญขั้นที่ 2'},
+         {refBy:'age',f:81,t:90,ev:1,v:20,base:'sa0',aft:false,note:'บำนาญขั้นที่ 3'}
+       ],steps:[{f:60,v:50,u:'pct'}],ov:{}}
+    ]};
+  s.pol.forEach(pl=>normalizePolicy(pl,s.p));
+  return s;
+}
+
+function sevDays(y){let d=0;for(const [a,b] of SEV) if(y>=a) d=b;return d}
+function elderAnnual(S,age){let v=0;for(const e of [...S.eld].sort((x,y)=>x.a-y.a)) if(age>=e.a) v=e.m;return v*12}
+
+function derive(S){
+  const P=S.p, n=Math.max(0,P.retireAge-P.ageNow), r=P.pvdRet/100, g=P.pvdGrow/100;
+  const days=sevDays(P.service), sev=P.finalSalary/30*days;
+  const empYr=P.curSalary*12*P.empPct/100, erYr=P.curSalary*12*P.erPct/100, C=empYr+erYr;
+  const pvdOldFV=P.pvdOld*Math.pow(1+r,n);
+  let pvdNew=0;
+  if(n>0) pvdNew=Math.abs(r-g)<1e-9? C*n*Math.pow(1+r,n) : C*(1+r)*(Math.pow(1+r,n)-Math.pow(1+g,n))/(r-g);
+  const pvdTotal=pvdOldFV+pvdNew, funds=P.rmf+P.ltf+P.ssf+P.esg;
+  const lump=sev+pvdTotal+funds, invUsed=Math.min(Math.max(P.invest,0),Math.max(lump,0)), liquid=lump-invUsed;
+  const invReturn=invUsed*P.investRet/100;
+  const retireYear=P.baseYear+n;
+  const ssCeil=retireYear>=2575?23000:retireYear>=2572?20000:retireYear>=2569?17500:15000;
+  const ssMonthly=P.ssYears<15?0:Math.min(P.finalSalary,ssCeil)*(0.2+(P.ssYears-15)*0.015);
+  const ssStart=Math.max(P.retireAge,55);
+  return {n,days,sev,empYr,erYr,pvdOldFV,pvdNew,pvdTotal,funds,lump,invUsed,liquid,invReturn,retireYear,ssCeil,ssMonthly,ssAnnual:ssMonthly*12,ssStart,
+    saveYears:n,useYears:Math.max(0,P.lifeExp-P.retireAge),estFinal:P.curSalary*Math.pow(1+P.pvdGrow/100,n),
+    assetsTot:P.house+P.car+P.land};
+}
+
+function getCoDisplay(pl){
+  if(pl.co==='อื่นๆ (พิมพ์ระบุชื่อบริษัทเอง)') return pl.coCustom.trim()||'ไม่ระบุบริษัท';
+  return pl.co||'ไม่ระบุบริษัท';
+}
+
+/* คำนวณผลประโยชน์รายปีของกรมธรรม์ รองรับทั้งอ้างอิงตามอายุ (age) และสิ้นปีกรมธรรม์ที่ (py) */
+function polYears(pl,P){
+  const out={}, end=pl.end||MAXAGE;
+  let cum=+pl.paid||0;
+  const birthYear=P.baseYear - P.ageNow;
+  const startYear=+pl.startYear || P.baseYear;
+  const entryAge=startYear - birthYear;
+  const payDate=getPolPayDate(pl);
+
+  for(let a=P.ageNow;a<=MAXAGE;a++){
+    const be=birthYear + a;
+    const pyEnd=be - startYear; // สิ้นปีกรมธรรม์ที่ (เช่น เริ่มปี 2569 -> ปี 2570 คือสิ้นปีกรมธรรม์ที่ 1)
+    const cov=(a<=end) && (be>=startYear);
+    const prem=(cov && a>=pl.pf && a<=pl.pt)?(+pl.prem||0):0;
+    cum+=prem;
+
+    let sa=0;
+    if(cov){
+      sa=+pl.sa0||0;
+      const st=(pl.steps||[]).filter(s=>s.f!=null&&a>=s.f).sort((x,y)=>x.f-y.f).pop();
+      if(st) sa=st.u==='pct'?(+pl.sa0||0)*(+st.v||0)/100:(+st.v||0);
+    }
+
+    let back=0;
+    const matchedNotes=[];
+    if(cov){
+      for(const r of (pl.rules||[])){
+        const isPy=(r.refBy==='py');
+        const idx=isPy ? pyEnd : a;
+        let f, t;
+        if(isPy){
+          const ptPy=(+pl.pt - entryAge + 1); // จ่ายเบี้ยครบที่สิ้นปีกรมธรรม์ที่
+          const endPy=(end - entryAge);
+          f=r.aft ? (ptPy + 1) : (r.f==null ? 1 : +r.f);
+          t=(r.t==null) ? endPy : +r.t;
+        }else{
+          f=r.aft ? (+pl.pt + 1) : (r.f==null ? a+1 : +r.f);
+          t=(r.t==null) ? end : +r.t;
+        }
+        const ev=Math.max(1,Math.floor(+r.ev||1));
+        if(idx>=f && idx<=t && ((idx-f)%ev===0)){
+          const v=+r.v||0;
+          let amt=0;
+          if(r.base==='fixed') amt=v;
+          else if(r.base==='sat') amt=sa*v/100;
+          else if(r.base==='prem') amt=(+pl.prem||0)*v/100;
+          else if(r.base==='cum') amt=cum*v/100;
+          else if(r.base==='max_sa0_cum') amt=Math.max((+pl.sa0||0)*v/100, cum);
+          else amt=(+pl.sa0||0)*v/100;
+          back+=amt;
+          if(amt>0 && r.note) matchedNotes.push(r.note);
+        }
+      }
+    }
+
+    const o=(pl.ov||{})[a]||{};
+    const finalP=o.p!=null?o.p:prem;
+    const finalB=o.b!=null?o.b:back;
+    const finalS=o.s!=null?o.s:sa;
+    out[a]={
+      be, pyEnd,
+      p:finalP, b:finalB, s:finalS,
+      cp:prem, cb:back, cs:sa,
+      payDay:payDate.d, payMonth:payDate.m,
+      notes:matchedNotes
+    };
+  }
+  return out;
+}
+
+function cashflow(S,D,PY,opt){
+  const P=S.p, rows=[], inc=opt.prop;
+  let bal=D.liquid;
+  for(let a=P.ageNow;a<=MAXAGE;a++){
+    const post=a>=P.retireAge, i=a-P.ageNow+1, f=Math.pow(1+P.infl/100,Math.max(0,a-P.retireAge));
+    const c={ss:0,eld:0,occ:0,div:0,rent:0,oth:0,inv:0};
+    let income=0,expense=0,obl=0,hexp=0;
+    if(post){
+      c.ss=a>=D.ssStart?D.ssAnnual:0; c.eld=elderAnnual(S,a); c.occ=P.occ; c.div=P.div; c.rent=P.rent; c.oth=P.oth; c.inv=D.invReturn;
+      income=c.ss+c.eld+c.occ+c.div+c.rent+c.oth+c.inv;
+      for(const e of S.exp){
+        const from=e.from==null?P.retireAge:e.from, to=e.to==null?MAXAGE:e.to;
+        if(a>=from&&a<=to){const v=(+e.amt||0)*f; expense+=v; if(e.k==='par'||e.k==='kid'||e.k==='debt') obl+=v; if(e.k==='hprem'||e.k==='opd') hexp+=v;}
+      }
+    }
+    let back=0,prem=0,sa=0;
+    const payouts=[];
+    S.pol.forEach((pl,k)=>{
+      if(pl.kind==='prop'&&!inc) return;
+      const y=PY[k][a];
+      if(y){
+        back+=y.b; prem+=y.p; sa+=y.s;
+        if(y.b>0){
+          payouts.push({
+            polIdx:k,
+            polName:pl.name||'(ไม่ระบุชื่อแผน)',
+            co:getCoDisplay(pl),
+            kind:pl.kind,
+            cat:pl.cat,
+            day:y.payDay,
+            month:y.payMonth,
+            be:y.be,
+            age:a,
+            pyEnd:y.pyEnd,
+            amt:y.b,
+            notes:y.notes||[]
+          });
+        }
+      }
+    });
+    // เรียงลำดับตามเดือนและวันที่ภายในปีนั้น
+    payouts.sort((x,y)=>(x.month-y.month)||(x.day-y.day));
+
+    const totalIn=income+back, totalOut=expense+prem, gap=totalIn-totalOut;
+    let b=null,ba=null;
+    if(post){ bal+=gap; b=bal; ba=bal+D.invUsed; }
+    rows.push({i,be:P.baseYear+(a-P.ageNow),age:a,post,...c,income,back,payouts,totalIn,expense,prem,totalOut,gap,sa,bal:b,balAll:ba,obl,hexp});
+  }
+  return {rows,A:analyze(rows,S,D)};
+}
+
+function reqPension(rows,start,lifeExp){
+  let P=0;
+  for(const r of rows){ if(!r.post||r.age<start||r.age>lifeExp) continue; if(r.bal<0) P=Math.max(P,-r.bal/(r.age-start+1)); }
+  return P;
+}
+function ranges(ages){
+  const out=[];let s=null,p=null;
+  for(const a of ages){ if(s==null){s=p=a} else if(a===p+1){p=a} else {out.push([s,p]);s=p=a} }
+  if(s!=null) out.push([s,p]);
+  return out;
+}
+function analyze(rows,S,D){
+  const P=S.p, post=rows.filter(r=>r.post), first=post[0]||rows[rows.length-1];
+  const upto=post.filter(r=>r.age<=P.lifeExp);
+  const ro=post.find(r=>r.bal<0), roAll=post.find(r=>r.balAll<0);
+  const minBal=upto.length?Math.min(...upto.map(r=>r.bal)):0;
+  const endRow=upto[upto.length-1]||first;
+  const incM=first.income/12, expM=first.expense/12;
+  const neg=upto.filter(r=>r.gap<0).map(r=>r.age);
+  const sum=(arr,k)=>arr.reduce((t,r)=>t+r[k],0);
+  const preRows=rows.filter(r=>!r.post);
+  const maxPrePrem=preRows.length?Math.max(...preRows.map(r=>r.prem)):0;
+  const runOut=ro?ro.age:null;
+  return {first,incM,expM,gapM:incM-expM,cov:expM>0?incM/expM:null,repl:P.curSalary>0?incM/P.curSalary:null,
+    runOut,runOutAll:roAll?roAll.age:null,shortfall:Math.max(0,-minBal),endBal:endRow.bal,endBalAll:endRow.balAll,
+    negRanges:ranges(neg),negYears:neg.length,
+    pa:reqPension(rows,P.retireAge,P.lifeExp), pb:runOut!=null?reqPension(rows,runOut,P.lifeExp):0,
+    tBack:sum(upto,'back'),tPrem:sum(upto,'prem'),tInc:sum(upto,'income'),tExp:sum(upto,'expense'),
+    allPrem:sum(rows,'prem'),allBack:sum(rows,'back'),
+    saRet:first.sa,obl:sum(upto,'obl'),hexp:sum(upto,'hexp'),
+    preBurden:P.curSalary>0?maxPrePrem/(P.curSalary*12):0, postPremShare:first.totalIn>0?first.prem/first.totalIn:0};
+}
+/*ENDCORE*/
+
+/* ---------- ตัวช่วยทั่วไป ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const fmt=n=>(n==null||!isFinite(n))?'—':Math.round(n).toLocaleString('en-US');
+const fmtC=n=>(n==null||n==='')?'':(+n).toLocaleString('en-US',{maximumFractionDigits:2});
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=n=>(n==null||!isFinite(n))?'—':(n*100).toFixed(0)+'%';
+const getPath=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function setPath(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++)a=a[ks[i]];a[ks[ks.length-1]]=v}
+function compact(v){const a=Math.abs(v),s=v<0?'-':'';
+  if(a>=1e6) return s+(+(a/1e6).toFixed(1))+' ล.'; if(a>=1e5) return s+(+(a/1e5).toFixed(1))+' แสน';
+  if(a>=1e4) return s+(+(a/1e4).toFixed(1))+' หมื่น'; if(a>=1e3) return s+(+(a/1e3).toFixed(1))+' พัน'; return s+Math.round(a)}
+const KEY='rp-planner-v2';
+function load(){try{const t=localStorage.getItem(KEY)||localStorage.getItem('rp-planner-v1');if(t){const o=JSON.parse(t);if(o&&o.p&&o.pol)return normalizeState(o)}}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load()||defaultState(), D,PY,R0,R1,CUR,raf,nextId=100;
+S.pol.forEach(p=>{nextId=Math.max(nextId,(p.id||0)+1)});
+let tabNow='profile';
+
+/* ---------- แผงข้อมูลลูกค้า ---------- */
+const PANELS=[
+ {t:'ข้อมูลพื้นฐาน',w:[['i','p.baseYear','ปี พ.ศ. ปัจจุบัน','p'],['i','p.ageNow','อายุปัจจุบัน','p'],['i','p.retireAge','อายุเกษียณ','p'],['i','p.lifeExp','อายุขัยเฉลี่ย','p'],
+   ['i','p.curSalary','เงินเดือนปัจจุบัน/เดือน','n'],['i','p.finalSalary','คาดการณ์เงินเดือนสุดท้าย/เดือน','n'],['est'],['i','p.infl','เงินเฟ้อค่าใช้จ่ายหลังเกษียณ (%/ปี)','p'],
+   ['o','saveYears','เหลือระยะเวลาออมเงิน (ปี)'],['o','useYears','ระยะเวลาใช้เงินถึงอายุขัย (ปี)'],
+   ['note','เงินเฟ้อเริ่มนับจากปีเกษียณ ค่า 0 ตรงกับสเปรดชีตเดิม ลองใส่ 3 เพื่อดูความเสี่ยง']]},
+ {t:'1. เงินชดเชยนายจ้าง',w:[['i','p.service','อายุงาน (ปี) ไม่ถึงปีใส่ 0','p'],['o','days','จำนวนวันตามกฎหมาย'],['o','sev','เงินชดเชย (บาท)','big'],
+   ['note','อัตรา: 120 วัน–1 ปี 30 วัน · 1–3 ปี 90 · 3–6 ปี 180 · 6–10 ปี 240 · 10–20 ปี 300 · 20 ปีขึ้นไป 400 วัน คิดจากเงินเดือนสุดท้าย ÷ 30']]},
+ {t:'2. กองทุนสำรองเลี้ยงชีพ (PVD)',w:[['i','p.pvdOld','PVD เดิม ณ ปัจจุบัน','n'],['i','p.empPct','เงินสะสม (%)','p'],['i','p.erPct','เงินสมทบ (%)','p'],['i','p.pvdRet','ผลตอบแทนกองทุน (%)','p'],['i','p.pvdGrow','อัตราเติบโตรายได้ (%)','p'],
+   ['o','empYr','เงินสะสม/ปี'],['o','erYr','เงินสมทบ/ปี'],['o','pvdOldFV','PVD เดิม ณ วันเกษียณ'],['o','pvdNew','PVD ใหม่ ณ วันเกษียณ'],['o','pvdTotal','PVD รวม ณ วันเกษียณ','big']]},
+ {t:'3. ประกันสังคม (สูตรใหม่)',w:[['i','p.ssYears','อายุงานประกันสังคม (ปี)','p'],['o','ssCeil','เพดานเงินเดือนที่ใช้คำนวณ'],['o','ssMonthly','บำนาญต่อเดือน','big'],['o','ssAnnual','บำนาญต่อปี'],['o','ssStart','เริ่มรับที่อายุ','x'],
+   ['note','ต้องส่งเงินสมทบอย่างน้อย 15 ปี · บำนาญ = เงินเดือนไม่เกินเพดาน × (20% + 1.5% ต่อปีที่เกิน 15 ปี) · เพดานขึ้นตามปีที่เกษียณ (17,500 / 20,000 / 23,000)']]},
+ {t:'4. กองทุนลดหย่อนภาษี',w:[['i','p.rmf','RMF','n'],['i','p.ltf','LTF','n'],['i','p.ssf','SSF','n'],['i','p.esg','Thai ESG','n'],['o','funds','รวมกองทุน','big']]},
+ {t:'5. เบี้ยชราภาพ (ผู้สูงอายุ)',box:'eldBox'},
+ {t:'6. เงินคืนจากประกันชีวิต (ปีแรกหลังเกษียณ)',w:[['o','insSave','ประกันออมทรัพย์/ปี'],['o','insPens','ประกันบำนาญ/ปี'],['o','insOth','ประกันอื่นๆ/ปี'],['note','ดึงจากแท็บกรมธรรม์อัตโนมัติ ไม่ต้องกรอกที่นี่']]},
+ {t:'7. เงินก้อน ณ วันเกษียณ',w:[['o','sev','เงินชดเชยนายจ้าง'],['o','pvdTotal','PVD'],['o','funds','กองทุนรวม'],['o','lump','รวมเงินก้อน','big'],
+   ['i','p.invest','นำเงินก้อนไปลงทุน','n'],['i','p.investRet','ผลตอบแทนคาดการณ์ (%)','p'],['o','invReturn','ผลตอบแทนต่อปี'],['o','liquid','คงเหลือสภาพคล่อง','big']]},
+ {t:'8. ทรัพย์สินอื่นๆ (ไม่นับในกระแสเงินสด)',w:[['i','p.house','บ้าน','n'],['i','p.car','รถ','n'],['i','p.land','ที่ดิน','n'],['o','assetsTot','รวม']]},
+ {t:'9. รายรับหลังเกษียณอื่นๆ (ต่อปี)',w:[['i','p.occ','บำนาญจากอาชีพ','n'],['i','p.div','เงินปันผล','n'],['i','p.rent','ค่าเช่า','n'],['i','p.oth','อื่นๆ','n']]},
+ {t:'10. ค่าใช้จ่ายหลังเกษียณ',box:'expBox',full:true}
+];
+function renderPanels(){
+  $('#panels').innerHTML=PANELS.map(p=>{
+    if(p.box) return `<div class="panel" ${p.full?'style="grid-column:1/-1"':''}><div class="ph">${p.t}</div><div class="pb one"><div class="scroll" id="${p.box}"></div></div></div>`;
+    const body=p.w.map(w=>{
+      if(w[0]==='i') return `<label class="f"><span>${w[2]}</span><input type="text" inputmode="decimal" data-b="${w[1]}" data-t="${w[3]}"></label>`;
+      if(w[0]==='o') return `<div class="f calc ${w[3]==='big'?'big':''}"><span>${w[2]}</span><b data-o="${w[1]}" ${w[3]==='x'?'data-f="x"':''}></b></div>`;
+      if(w[0]==='est') return `<div class="f calc"><span>ประมาณจากเงินเดือนปัจจุบัน × อัตราเติบโต</span><b style="justify-content:space-between"><em style="font-style:normal" data-o="estFinal"></em><button class="btn sm" data-act="useEst">ใช้ค่านี้</button></b></div>`;
+      return `<p class="note">${w[1]}</p>`;
+    }).join('');
+    return `<div class="panel"><div class="ph">${p.t}</div><div class="pb">${body}</div></div>`;
+  }).join('');
+  renderBoxes();
+}
+function renderBoxes(){
+  $('#eldBox').innerHTML=`<table class="tbl"><tr><th>ตั้งแต่อายุ</th><th>รับ (บาท/เดือน)</th><th>ต่อปี</th><th></th></tr>`+
+    S.eld.map((e,i)=>`<tr><td><input data-b="eld.${i}.a" data-t="p" inputmode="decimal"></td><td><input data-b="eld.${i}.m" data-t="n" inputmode="decimal"></td><td data-eo="${i}"></td><td><button class="btn sm" data-act="delEld:${i}" aria-label="ลบแถว">ลบ</button></td></tr>`).join('')+`</table><div style="padding-top:8px"><button class="btn sm" data-act="addEld">+ เพิ่มช่วงอายุ</button></div>`;
+  $('#expBox').innerHTML=`<table class="tbl"><tr><th>รายการ</th><th>ต่อปี (บาท)</th><th>ตั้งแต่อายุ</th><th>ถึงอายุ</th><th>ต่อเดือน</th></tr>`+
+    S.exp.map((e,i)=>`<tr><td>${esc(e.l)}</td><td><input data-b="exp.${i}.amt" data-t="n" inputmode="decimal"></td><td><input data-b="exp.${i}.from" data-t="o" inputmode="numeric" placeholder="เกษียณ"></td><td><input data-b="exp.${i}.to" data-t="o" inputmode="numeric" placeholder="${MAXAGE}"></td><td data-em="${i}"></td></tr>`).join('')+
+    `<tr><td><b>รวม</b></td><td data-o="expTot"></td><td></td><td></td><td data-o="expTotM"></td></tr></table>`;
+}
+
+/* ---------- ผูกช่องกรอกกับ state ---------- */
+function syncInputs(root=document){
+  $$('[data-b]',root).forEach(el=>{
+    if(el===document.activeElement) return;
+    const v=getPath(S,el.dataset.b);
+    if(el.type==='checkbox') el.checked=!!v;
+    else if(el.tagName==='SELECT') el.value=v==null?'':String(v);
+    else if(el.dataset.t==='n') el.value=v==null?'':fmtC(v);
+    else el.value=v==null?'':v;
+  });
+}
+function onBind(t){
+  const typ=t.dataset.t||'p'; let v;
+  if(t.type==='checkbox') v=t.checked;
+  else if(t.tagName==='SELECT'){
+    v=(typ==='p'||typ==='n')?(t.value===''?0:+t.value):t.value;
+  }
+  else if(typ==='s') v=t.value;
+  else{const s=t.value.replace(/,/g,'').trim(); v=typ==='o'?(s===''||!isFinite(+s)?null:+s):(s===''||!isFinite(+s)?0:+s);}
+  setPath(S,t.dataset.b,v);
+
+  // เมื่อเปลี่ยนวัน/เดือนเริ่มสัญญา ให้ซิงก์ค่า payDay/payMonth ถ้าโหมดเป็น anniv
+  const mPol=t.dataset.b.match(/^pol\.(\d+)\.(startDay|startMonth|co|payDateMode|rules\.\d+\.refBy)$/);
+  if(mPol){
+    const idx=+mPol[1], field=mPol[2], pl=S.pol[idx];
+    if(pl && pl.payDateMode==='anniv'){
+      pl.payDay=+pl.startDay||1;
+      pl.payMonth=+pl.startMonth||1;
+    }
+    if(field==='co'||field==='payDateMode'||field.endsWith('refBy')){
+      renderPolicies();
+    }
+  }
+  if(t.dataset.b==='incProp') syncInputs();
+  schedule();
+}
+function onGrid(t){
+  const i=+t.dataset.pg,a=t.dataset.age,k=t.dataset.k, pl=S.pol[i]; pl.ov=pl.ov||{};
+  const s=t.value.replace(/,/g,'').trim();
+  if(s===''||!isFinite(+s)){ if(pl.ov[a]){delete pl.ov[a][k]; if(!Object.keys(pl.ov[a]).length) delete pl.ov[a];} t.classList.remove('ov'); }
+  else{ (pl.ov[a]=pl.ov[a]||{})[k]=+s; t.classList.add('ov'); }
+  schedule();
+}
+document.addEventListener('input',e=>{const t=e.target; if(t.dataset&&t.dataset.b!==undefined) onBind(t); else if(t.dataset&&t.dataset.pg!==undefined) onGrid(t);});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset&&t.dataset.b!==undefined&&(t.tagName==='SELECT'||t.type==='checkbox')) onBind(t);
+  if(t.id==='detailCols'||t.id==='showDateCol'||t.id==='schedFilter') paintCashflow();
+});
+document.addEventListener('focusout',e=>{const t=e.target; if(t.dataset&&t.dataset.b&&t.dataset.t==='n'){const v=getPath(S,t.dataset.b); t.value=v==null?'':fmtC(v);}
+  if(t.dataset&&t.dataset.pg!==undefined&&t.value!==''){t.value=fmt(+t.value.replace(/,/g,''));} });
+function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(update)}
+
+/* ---------- ตัวช่วยสร้างตัวเลือก วัน / เดือน / ปี พ.ศ. ---------- */
+function dayOptions(sel){
+  let h='';
+  for(let d=1;d<=31;d++) h+=`<option value="${d}" ${+sel===d?'selected':''}>วันที่ ${d}</option>`;
+  return h;
+}
+function monthOptions(sel){
+  return MONTHS_TH.map((m,i)=>`<option value="${i+1}" ${+sel===(i+1)?'selected':''}>${m}</option>`).join('');
+}
+function yearOptions(sel){
+  const curY=S.p.baseYear||2569;
+  const minY=curY-65, maxY=curY+30;
+  let h='';
+  for(let y=minY;y<=maxY;y++) h+=`<option value="${y}" ${+sel===y?'selected':''}>พ.ศ. ${y}</option>`;
+  return h;
+}
+
+/* ---------- กรมธรรม์ ---------- */
+const CATS=[['saving','ออมทรัพย์'],['pension','บำนาญ'],['whole','ตลอดชีพ'],['health','สุขภาพ'],['other','อื่นๆ']];
+const BASES=[
+  ['sa0','% ของทุนประกันเริ่มต้น'],
+  ['sat','% ของทุนประกัน ณ ปีนั้น'],
+  ['prem','% ของเบี้ยประกันรายปี'],
+  ['cum','% ของเบี้ยสะสมถึงปีนั้น'],
+  ['max_sa0_cum','มากกว่าระหว่าง % ทุนเริ่มต้น กับ 100% เบี้ยสะสม'],
+  ['fixed','จำนวนเงินคงที่ (บาท)']
+];
+
+function rulePreviewText(pl, r, i){
+  const birthYear=S.p.baseYear - S.p.ageNow;
+  const startYear=+pl.startYear || S.p.baseYear;
+  const entryAge=startYear - birthYear;
+  const end=+pl.end || MAXAGE;
+  const isPy=(r.refBy==='py');
+  let f, t;
+  if(isPy){
+    const ptPy=(+pl.pt - entryAge + 1);
+    const endPy=(end - entryAge);
+    f=r.aft ? (ptPy + 1) : (r.f==null ? 1 : +r.f);
+    t=(r.t==null) ? endPy : +r.t;
+  }else{
+    f=r.aft ? (+pl.pt + 1) : (r.f==null ? S.p.ageNow : +r.f);
+    t=(r.t==null) ? end : +r.t;
+  }
+  if(f>t) return `<span class="rprev warn">ช่วงที่ระบุยังไม่เกิดผล (เริ่ม ${f} มากกว่าสิ้นสุด ${t})</span>`;
+  const startAge=isPy ? (entryAge + f) : f;
+  const endAge=Math.min(end, isPy ? (entryAge + t) : t);
+  const startBe=birthYear + startAge;
+  const endBe=birthYear + endAge;
+  const payD=getPolPayDate(pl);
+  const evTxt=(+r.ev||1)===1?'ทุกปี':`ทุก ${r.ev} ปี`;
+  let estAmt='';
+  const v=+r.v||0;
+  if(r.base==='fixed') estAmt=`ปีละ ${fmt(v)} บาท`;
+  else if(r.base==='sa0') estAmt=`ปีละ ${fmt((+pl.sa0||0)*v/100)} บาท (${v}% ทุนเริ่มต้น)`;
+  else if(r.base==='prem') estAmt=`ปีละ ${fmt((+pl.prem||0)*v/100)} บาท (${v}% เบี้ย/ปี)`;
+  else if(r.base==='max_sa0_cum') estAmt=`MAX(${fmt((+pl.sa0||0)*v/100)}, 100% เบี้ยสะสม)`;
+  else if(r.base==='cum') estAmt=`${v}% ของเบี้ยสะสมแต่ละปี`;
+  else estAmt=`${v}% ของทุน ณ ปีนั้น`;
+
+  return `<div class="rprev">
+    <span>✓ จ่าย${evTxt} ช่วงอายุ <b>${startAge}–${endAge} ปี</b> (พ.ศ. ${startBe}–${endBe})</span>
+    <span>· รับวันที่ <b>${fmtThaiDate(payD.d,payD.m)}</b></span>
+    <span>· ยอดคืน: <b>${estAmt}</b></span>
+  </div>`;
+}
+
+function polCard(pl,i){
+  const b=(k,t)=>`data-b="pol.${i}.${k}" data-t="${t}"`;
+  const nf=(k,l,t='n')=>`<label class="f"><span>${l}</span><input type="text" inputmode="decimal" ${b(k,t)}></label>`;
+  const birthYear=S.p.baseYear - S.p.ageNow;
+  const entryAge=(+pl.startYear||S.p.baseYear) - birthYear;
+  const curPolYr=Math.max(0, S.p.baseYear - (+pl.startYear||S.p.baseYear));
+  const payD=getPolPayDate(pl);
+  const isCustomCo=(pl.co==='อื่นๆ (พิมพ์ระบุชื่อบริษัทเอง)');
+
+  const coOpts=THAI_INSURERS.map(c=>`<option value="${esc(c)}" ${pl.co===c?'selected':''}>${esc(c)}</option>`).join('');
+
+  const rules=(pl.rules||[]).map((r,j)=>{
+    const isPy=(r.refBy==='py');
+    return `<div class="rbox">
+      <div class="rrow">
+        <label class="cell"><span class="lab">อ้างอิงตาม</span>
+          <select data-b="pol.${i}.rules.${j}.refBy" data-t="s">
+            <option value="age" ${!isPy?'selected':''}>อายุผู้เอาประกัน (ปี)</option>
+            <option value="py" ${isPy?'selected':''}>สิ้นปีกรมธรรม์ที่</option>
+          </select>
+        </label>
+        <label class="cell"><span class="lab">${isPy?'ตั้งแต่สิ้นปี กธ. ที่':'ตั้งแต่อายุ'}</span><input inputmode="numeric" data-b="pol.${i}.rules.${j}.f" data-t="o" placeholder="${r.aft?'อัตโนมัติ':''}"></label>
+        <label class="cell"><span class="lab">${isPy?'ถึงสิ้นปี กธ. ที่':'ถึงอายุ'}</span><input inputmode="numeric" data-b="pol.${i}.rules.${j}.t" data-t="o" placeholder="ครบสัญญา"></label>
+        <label class="cell"><span class="lab">ความถี่ (ทุกกี่ปี)</span><input inputmode="numeric" data-b="pol.${i}.rules.${j}.ev" data-t="p"></label>
+        <label class="cell"><span class="lab">อัตรา (% หรือ บาท)</span><input inputmode="decimal" data-b="pol.${i}.rules.${j}.v" data-t="p"></label>
+        <label class="cell" style="grid-column:span 2"><span class="lab">ฐานคำนวณเงินคืน</span><select data-b="pol.${i}.rules.${j}.base" data-t="s">${BASES.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select></label>
+        <label class="cell"><span class="lab">คำอธิบายงวด (ถ้ามี)</span><input type="text" data-b="pol.${i}.rules.${j}.note" data-t="s" placeholder="เช่น คืนระหว่างสัญญา / บำนาญ"></label>
+        <label class="cell aft"><input type="checkbox" data-b="pol.${i}.rules.${j}.aft" data-t="c"><span class="lab">เริ่มหลังจ่ายเบี้ยครบ</span></label>
+        <div class="cell"><button class="btn sm" data-act="delRule:${i}:${j}">ลบช่วงนี้</button></div>
+      </div>
+      ${rulePreviewText(pl,r,i)}
+    </div>`;
+  }).join('');
+
+  const steps=(pl.steps||[]).map((s,j)=>`<div class="rbox"><div class="rrow">
+    <label class="cell"><span class="lab">ตั้งแต่อายุ</span><input inputmode="numeric" data-b="pol.${i}.steps.${j}.f" data-t="o"></label>
+    <label class="cell"><span class="lab">ทุนคุ้มครอง</span><input inputmode="decimal" data-b="pol.${i}.steps.${j}.v" data-t="p"></label>
+    <label class="cell"><span class="lab">หน่วย</span><select data-b="pol.${i}.steps.${j}.u" data-t="s"><option value="baht">บาท</option><option value="pct">% ของทุนเริ่มต้น</option></select></label>
+    <div class="cell"><button class="btn sm" data-act="delStep:${i}:${j}">ลบ</button></div></div></div>`).join('');
+
+  let gr='';
+  for(let a=S.p.ageNow;a<=MAXAGE;a++){
+    const be=S.p.baseYear+a-S.p.ageNow;
+    const pyEnd=be-(+pl.startYear||S.p.baseYear);
+    gr+=`<tr><td>${be}</td><td>${pyEnd>=0?pyEnd:'—'}</td><td>${a}</td><td><input data-pg="${i}" data-age="${a}" data-k="p" inputmode="decimal"></td><td><input data-pg="${i}" data-age="${a}" data-k="b" inputmode="decimal"></td><td><input data-pg="${i}" data-age="${a}" data-k="s" inputmode="decimal"></td></tr>`;
+  }
+
+  return `<article class="pol ${pl.kind==='prop'?'prop':''}" data-i="${i}">
+  <div class="polh">
+    <div class="polt">
+      <span class="tag">${pl.kind==='prop'?'ข้อเสนอใหม่':'กรมธรรม์เดิม'}</span>
+      <input class="nm" ${b('name','s')} placeholder="ชื่อแบบประกัน (เช่น Flexi Retire 90/5)" aria-label="ชื่อแผน">
+      <select class="co-sel" ${b('co','s')} aria-label="บริษัทประกันชีวิต">${coOpts}</select>
+      ${isCustomCo?`<input class="co-cus" ${b('coCustom','s')} placeholder="ระบุชื่อบริษัทประกัน..." aria-label="ระบุชื่อบริษัท">`:''}
+    </div>
+    <div class="polc">
+      <select ${b('kind','s')} aria-label="ประเภท"><option value="exist">กรมธรรม์เดิม</option><option value="prop">ข้อเสนอใหม่</option></select>
+      <select ${b('cat','s')} aria-label="หมวด">${CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select>
+      <button class="btn sm" data-act="togPol:${i}">${pl.open===false?'ขยาย':'พับ'}</button>
+      <button class="btn sm" data-act="dupPol:${i}">ทำสำเนา</button>
+      <button class="btn sm danger" data-act="delPol:${i}">ลบ</button>
+    </div>
+  </div>
+
+  <div class="pols" data-ps="${i}"></div>
+
+  <div class="polb" id="pb${i}" ${pl.open===false?'hidden':''}>
+    <div class="datebar">
+      <div class="dgroup">
+        <div class="dtitle">วันเดือนปีเริ่มทำสัญญา (เลื่อนเพื่อเลือก)</div>
+        <div class="dwheel">
+          <select class="dd" ${b('startDay','p')} aria-label="วันเริ่มสัญญา">${dayOptions(pl.startDay)}</select>
+          <select class="mm" ${b('startMonth','p')} aria-label="เดือนเริ่มสัญญา">${monthOptions(pl.startMonth)}</select>
+          <select class="yy" ${b('startYear','p')} aria-label="ปี พ.ศ. เริ่มสัญญา">${yearOptions(pl.startYear)}</select>
+        </div>
+        <div class="dmeta" data-dmeta="${i}">อายุ ณ วันทำสัญญา ${entryAge} ปี · สิ้นปีกรมธรรม์ปัจจุบันปีที่ ${curPolYr}</div>
+      </div>
+
+      <div class="dgroup">
+        <div class="dtitle">วันและเดือนที่ได้รับเงินคืนในแต่ละปี</div>
+        <div class="dwheel">
+          <select class="mode" ${b('payDateMode','s')} aria-label="โหมดวันที่รับเงินคืน">
+            <option value="anniv" ${pl.payDateMode!=='custom'?'selected':''}>ตามวันครบรอบสัญญา (${fmtThaiDate(pl.startDay,pl.startMonth)})</option>
+            <option value="custom" ${pl.payDateMode==='custom'?'selected':''}>กำหนดวัน/เดือนรับเงินคืนเอง</option>
+          </select>
+          ${pl.payDateMode==='custom'?`
+            <select class="dd" ${b('payDay','p')} aria-label="วันที่รับเงินคืน">${dayOptions(pl.payDay)}</select>
+            <select class="mm" ${b('payMonth','p')} aria-label="เดือนที่รับเงินคืน">${monthOptions(pl.payMonth)}</select>
+          `:''}
+        </div>
+        <div class="dmeta">แสดงในตารางกระแสเงินสดเป็น: <b>${fmtThaiDate(payD.d,payD.m)}</b> ของทุกปีที่มีเงินคืน</div>
+      </div>
+    </div>
+
+    <div class="pb" style="padding:0">
+      ${nf('sa0','ทุนประกันเริ่มต้น')}
+      ${nf('prem','เบี้ยประกัน/ปี')}
+      ${nf('pf','จ่ายเบี้ยตั้งแต่อายุ','p')}
+      ${nf('pt','จ่ายเบี้ยถึงอายุ','p')}
+      ${nf('end','คุ้มครอง/ครบสัญญาที่อายุ','p')}
+      <div class="f">
+        <span>เบี้ยสะสมที่จ่ายแล้ว ณ ปัจจุบัน</span>
+        <div style="display:flex;gap:4px">
+          <input type="text" inputmode="decimal" ${b('paid','n')}>
+          <button class="btn sm" data-act="calcPaid:${i}" title="คำนวณเบี้ยสะสมจากอายุเริ่มจ่ายถึงอายุปัจจุบัน-1">คำนวณ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h4>เงื่อนไขการรับเงินคืน / บำนาญ / ครบกำหนดสัญญา (ขั้นบันได)</h4>
+      <p class="hint">รองรับครบทั้ง 3 รูปแบบ: (1) คืนก้อนเดียวปีสุดท้าย (2) คืนระหว่างสัญญา + เงินก้อนอายุ 55/59/60/65/70 + บำนาญขั้นบันได (3) คืน % เท่ากันหรือเพิ่มขึ้นตามช่วงอายุ/ปีกรมธรรม์</p>
+
+      <div class="preset-grp">
+        <span class="plab">ชุดสูตรสำเร็จรูป (คลิกเพื่อเพิ่มอัตโนมัติ):</span>
+        <button class="btn sm" data-act="preset:${i}:pat1">+ 1. คืนก้อนเดียวครบสัญญา (% ทุน)</button>
+        <button class="btn sm" data-act="preset:${i}:pat2">+ 2. คืนระหว่างสัญญา + ก้อนอายุ 60 + บำนาญขั้นบันได</button>
+        <button class="btn sm" data-act="preset:${i}:pat3_step">+ 3ก. บำนาญขั้นบันไดตามช่วงอายุ + ครบสัญญา</button>
+        <button class="btn sm" data-act="preset:${i}:pat3_eq">+ 3ข. คืน % เท่ากันทุกปี + ครบสัญญา</button>
+        <button class="btn sm" data-act="preset:${i}:max_mat">+ ครบสัญญา MAX(% ทุน, 100% เบี้ยสะสม)</button>
+      </div>
+
+      <div class="rows" style="margin-top:10px">${rules||'<p class="hint">ยังไม่มีเงื่อนไขเงินคืน กดเลือกชุดสูตรสำเร็จรูปด้านบน หรือกด "+ เพิ่มช่วงเงื่อนไขเอง"</p>'}</div>
+      <div class="presets">
+        <button class="btn sm pri" data-act="addRule:${i}">+ เพิ่มช่วงเงื่อนไขเอง</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h4>ทุนคุ้มครองที่เปลี่ยนตามอายุ (ถ้ามี)</h4>
+      <p class="hint">ใส่เมื่อทุนลดลงหรือเพิ่มขึ้นตามปีกรมธรรม์ เช่น ตั้งแต่อายุ 60 เหลือ 50% ของทุนเริ่มต้น</p>
+      <div class="rows">${steps}</div>
+      <div class="presets"><button class="btn sm" data-act="addStep:${i}">+ เพิ่มช่วงเปลี่ยนทุนคุ้มครอง</button></div>
+    </div>
+
+    <details class="grid-d" ${pl.go?'open':''} data-go="${i}">
+      <summary>ตารางรายปี (แก้เป็นตัวเลขจริงจากใบเสนอ / วางจาก Numbers &amp; Excel ได้ทันที)</summary>
+      <p class="hint">ช่องที่ไฮไลต์สีฟ้าคือค่าที่แก้เอง (Override) ล้างช่องให้ว่างเพื่อกลับไปใช้ค่าจากกฎด้านบน</p>
+      <div class="scroll">
+        <table class="tbl">
+          <tr><th>ปี พ.ศ.</th><th>สิ้นปี กธ.</th><th>อายุ</th><th>เบี้ยจ่าย</th><th>เงินคืน</th><th>ทุนคุ้มครอง</th></tr>
+          ${gr}
+        </table>
+      </div>
+      <div class="paste">
+        <label class="lab" for="pt${i}">วางตารางจาก Numbers / Excel (รองรับทั้งรูปแบบ [ปี พ.ศ. | ปี กธ. | อายุ | เบี้ย | เงินคืน | ทุน] หรือ [อายุ | เบี้ย | เงินคืน | ทุน]):</label>
+        <textarea id="pt${i}" data-paste="${i}" placeholder="วางข้อมูลจากสเปรดชีตที่นี่ เช่น&#10;2569&#9;0&#9;40&#9;106125&#9;0&#9;500000&#10;2571&#9;2&#9;42&#9;106125&#9;5000&#9;750000"></textarea>
+        <div class="acts">
+          <button class="btn sm pri" data-act="importOv:${i}">นำเข้าเป็นค่าที่แก้เอง</button>
+          <button class="btn sm" data-act="clearOv:${i}">ล้างค่าที่แก้เองทั้งหมด</button>
+        </div>
+      </div>
+    </details>
+  </div></article>`;
+}
+
+function renderPolicies(){
+  $('#polList').innerHTML=S.pol.length?S.pol.map(polCard).join(''):'<p class="hint">ยังไม่มีกรมธรรม์ กดปุ่มด้านบนเพื่อเพิ่ม</p>';
+  syncInputs($('#polList')); paintGrids();
+}
+function paintGrids(){
+  $$('[data-pg]').forEach(el=>{
+    if(el===document.activeElement) return;
+    const i=+el.dataset.pg,a=+el.dataset.age,k=el.dataset.k, y=PY&&PY[i]&&PY[i][a]; if(!y) return;
+    const ov=(S.pol[i].ov||{})[a], has=ov&&ov[k]!=null;
+    el.value=fmt(y[k]); el.classList.toggle('ov',!!has);
+  });
+}
+function paintPolSummary(){
+  let tp=0,tb=0;
+  const birthYear=S.p.baseYear - S.p.ageNow;
+  const rows=S.pol.map((pl,i)=>{
+    const ys=Object.values(PY[i]), p=ys.reduce((t,y)=>t+y.p,0), b=ys.reduce((t,y)=>t+y.b,0), r=PY[i][Math.max(S.p.retireAge,S.p.ageNow)]||{s:0};
+    if(pl.kind!=='prop'||S.incProp){tp+=p;tb+=b}
+    const payD=getPolPayDate(pl);
+    const entryAge=(+pl.startYear||S.p.baseYear) - birthYear;
+    const curPolYr=Math.max(0, S.p.baseYear - (+pl.startYear||S.p.baseYear));
+    const el=$(`[data-ps="${i}"]`);
+    if(el) el.innerHTML=`<span><b>${esc(getCoDisplay(pl))}</b> · เริ่มสัญญา ${fmtThaiDate(pl.startDay,pl.startMonth,pl.startYear,true)} · รับเงินคืนทุก <b>${fmtThaiDate(payD.d,payD.m)}</b></span><span>เบี้ยรวม ${fmt(p)} · เงินคืนรวม ${fmt(b)} · ทุน ณ เกษียณ ${fmt(r.s)}</span>`;
+    const dm=$(`[data-dmeta="${i}"]`);
+    if(dm) dm.textContent=`อายุ ณ วันทำสัญญา ${entryAge} ปี · สิ้นปีกรมธรรม์ปัจจุบันปีที่ ${curPolYr}`;
+    return `<tr>
+      <td>${esc(pl.name)||'(ไม่มีชื่อ)'} <span class="tag" style="${pl.kind==='prop'?'background:var(--prop-soft);color:var(--prop)':''}">${pl.kind==='prop'?'ข้อเสนอ':'เดิม'}</span></td>
+      <td style="text-align:left">${esc(getCoDisplay(pl))}</td>
+      <td style="text-align:left">${fmtThaiDate(pl.startDay,pl.startMonth,pl.startYear,true)}</td>
+      <td style="text-align:left"><b>${fmtThaiDate(payD.d,payD.m)}</b></td>
+      <td>${fmt(p)}</td>
+      <td>${fmt(b)}</td>
+      <td>${fmt(b-p)}</td>
+      <td>${fmt(r.s)}</td>
+    </tr>`;
+  }).join('');
+  $('#polSum').innerHTML=`<tr><th>กรมธรรม์</th><th style="text-align:left">บริษัทประกัน</th><th style="text-align:left">วันเริ่มสัญญา</th><th style="text-align:left">วันรับเงินคืน</th><th>เบี้ยรวม (จากนี้)</th><th>เงินคืนรวม</th><th>คืนสุทธิ</th><th>ทุน ณ เกษียณ</th></tr>${rows}<tr><td colspan="4"><b>รวมที่นับในกระแสเงินสด</b></td><td><b>${fmt(tp)}</b></td><td><b>${fmt(tb)}</b></td><td><b>${fmt(tb-tp)}</b></td><td></td></tr>`;
+}
+
+/* รองรับการวางตารางทั้ง 4, 5 และ 6 คอลัมน์ (เช่น ปี พ.ศ. | ปี กธ. | อายุ | เบี้ย | เงินคืน | ทุน) */
+function parseGrid(txt){
+  const out=[];
+  txt.split(/\r?\n/).forEach(line=>{
+    const t=line.split(/[\t,;]|\s{2,}/).map(s=>s.replace(/[,\s]/g,'')).filter(s=>s!==''&&isFinite(+s)).map(Number);
+    if(t.length>=6 && t[0]>2400){
+      // [ปี พ.ศ., ปีกรมธรรม์, อายุ, เบี้ย, เงินคืน, ทุน]
+      out.push({a:t[2],p:t[3],b:t[4],s:t[5]});
+    }else if(t.length===5 && t[0]>2400){
+      // [ปี พ.ศ., อายุ, เบี้ย, เงินคืน, ทุน]
+      out.push({a:t[1],p:t[2],b:t[3],s:t[4]});
+    }else if(t.length>=4){
+      // [อายุ, เบี้ย, เงินคืน, ทุน]
+      out.push({a:t[0],p:t[1],b:t[2],s:t[3]});
+    }
+  });
+  return out;
+}
+
+/* ---------- คำนวณและแสดงผล ---------- */
+function update(){
+  save();
+  D=derive(S); PY=S.pol.map(pl=>polYears(pl,S.p));
+  R0=cashflow(S,D,PY,{prop:false}); R1=cashflow(S,D,PY,{prop:true}); CUR=S.incProp?R1:R0;
+  paint();
+}
+function derivedMap(){
+  const first=CUR.rows.find(r=>r.age===Math.max(S.p.retireAge,S.p.ageNow))||CUR.rows[0];
+  const cat={saving:0,pension:0,other:0};
+  S.pol.forEach((pl,i)=>{ if(pl.kind==='prop'&&!S.incProp) return; const y=PY[i][first.age]; if(!y) return; const k=pl.cat==='saving'?'saving':pl.cat==='pension'?'pension':'other'; cat[k]+=y.b; });
+  const et=S.exp.reduce((t,e)=>t+(+e.amt||0),0);
+  return {...D,insSave:cat.saving,insPens:cat.pension,insOth:cat.other,expTot:et,expTotM:et/12};
+}
+function paint(){
+  const M=derivedMap();
+  $$('[data-o]').forEach(el=>{const v=M[el.dataset.o]; el.textContent=el.dataset.f==='x'?v:fmt(v)});
+  $$('[data-eo]').forEach(el=>{el.textContent=fmt(S.eld[+el.dataset.eo].m*12)});
+  $$('[data-em]').forEach(el=>{el.textContent=fmt(S.exp[+el.dataset.em].amt/12)});
+  paintKpis(); paintPolSummary(); paintGrids();
+  if(tabNow==='cashflow') paintCashflow();
+  if(tabNow==='analysis') paintAnalysis();
+}
+function paintKpis(){
+  const A=CUR.A,P=S.p;
+  let st='good',txt='ถึงอายุ 99';
+  if(A.runOut!=null){ st=A.runOut<=P.lifeExp?'bad':'warn'; txt=`อายุ ${A.runOut}`; }
+  const gapCls=A.gapM<0?'bad':'good';
+  $('#kpis').innerHTML=
+   `<div class="kpi"><span>เงินก้อน ณ วันเกษียณ</span><b>${fmt(D.lump)}</b><small>สภาพคล่อง ${fmt(D.liquid)}</small></div>
+    <div class="kpi"><span>รายรับประจำ/เดือน ณ เกษียณ</span><b>${fmt(A.incM)}</b><small>เทียบเงินเดือนปัจจุบัน ${pct(A.repl)}</small></div>
+    <div class="kpi"><span>ค่าใช้จ่าย/เดือน</span><b>${fmt(A.expM)}</b><small>ยังไม่รวมเบี้ยประกัน</small></div>
+    <div class="kpi ${gapCls}"><span>ส่วนต่าง/เดือน</span><b>${fmt(A.gapM)}</b><small>รายรับประจำ − ค่าใช้จ่าย</small></div>
+    <div class="kpi ${st}"><span>เงินสภาพคล่องหมดที่</span><b>${txt}</b><small>อายุขัยเฉลี่ย ${P.lifeExp} ปี${S.incProp?' · รวมข้อเสนอ':''}</small></div>`;
+}
+
+const colHead=(d,sd)=>`<tr><th>ปี พ.ศ.</th><th>ปีที่</th><th>อายุ</th>${d?'<th>ประกันสังคม</th><th>เบี้ยชราภาพ</th><th>บำนาญอาชีพ</th><th>ปันผล/เช่า/อื่นๆ</th><th>ผลตอบแทนลงทุน</th>':''}<th>รายรับหลังเกษียณ</th><th>เงินคืนจากประกัน</th>${sd?'<th style="text-align:left">รายละเอียดวัน/เดือนรับเงินคืน</th>':''}<th>รวมรายรับ</th><th>รายจ่ายหลังเกษียณ</th><th>ค่าเบี้ยประกัน</th><th>รวมรายจ่าย</th><th>ส่วนต่าง</th><th>เงินคงเหลือสะสม</th><th>ทุนคุ้มครอง</th></tr>`;
+
+function paintCashflow(){
+  const d=$('#detailCols').checked, sd=$('#showDateCol').checked, rows=CUR.rows, A=CUR.A, L=S.p.lifeExp;
+  let h=colHead(d,sd), t={income:0,back:0,totalIn:0,expense:0,prem:0,totalOut:0,gap:0};
+  rows.forEach(r=>{
+    const cls=[!r.post?'pre':'',(A.runOut===r.age)?'run':'',(r.age===L+1)?'life':''].join(' ');
+    t.income+=r.income;t.back+=r.back;t.totalIn+=r.totalIn;t.expense+=r.expense;t.prem+=r.prem;t.totalOut+=r.totalOut;t.gap+=r.gap;
+    let pills='—';
+    if(r.payouts && r.payouts.length){
+      pills=r.payouts.map(p=>`<span class="dpill ${p.kind==='prop'?'prop':''}" title="${esc(p.co)} - ${esc(p.polName)}">${fmtThaiDate(p.day,p.month,null,true)}: <b>${fmt(p.amt)}</b> (${esc(p.polName)})</span>`).join(' ');
+    }
+    h+=`<tr class="${cls}"><td>${r.be}</td><td>${r.i}</td><td class="key">${r.age}</td>${d?`<td>${fmt(r.ss)}</td><td>${fmt(r.eld)}</td><td>${fmt(r.occ)}</td><td>${fmt(r.div+r.rent+r.oth)}</td><td>${fmt(r.inv)}</td>`:''}<td>${fmt(r.income)}</td><td class="${r.back>0?'pos':''}">${fmt(r.back)}</td>${sd?`<td class="dt-cell">${pills}</td>`:''}<td>${fmt(r.totalIn)}</td><td>${fmt(r.expense)}</td><td>${fmt(r.prem)}</td><td>${fmt(r.totalOut)}</td><td class="${r.gap<0?'neg':'pos'}">${fmt(r.gap)}</td><td class="${r.bal!=null&&r.bal<0?'neg':''}">${r.bal==null?'—':fmt(r.bal)}</td><td>${fmt(r.sa)}</td></tr>`;
+  });
+  h+=`<tr class="tot"><td colspan="3">รวม</td>${d?'<td></td><td></td><td></td><td></td><td></td>':''}<td>${fmt(t.income)}</td><td>${fmt(t.back)}</td>${sd?'<td></td>':''}<td>${fmt(t.totalIn)}</td><td>${fmt(t.expense)}</td><td>${fmt(t.prem)}</td><td>${fmt(t.totalOut)}</td><td>${fmt(t.gap)}</td><td></td><td></td></tr>`;
+  $('#cfTable').innerHTML=h;
+  paintPayoutSchedule();
+  drawChart1($('#ch1'),rows,S.p); drawChart2($('#ch2'),S.p);
+}
+
+function getScheduleItems(){
+  const filter=$('#schedFilter')?$('#schedFilter').value:'all';
+  const items=[];
+  CUR.rows.forEach(r=>{
+    if(filter==='post' && !r.post) return;
+    (r.payouts||[]).forEach(p=>items.push(p));
+  });
+  return items;
+}
+
+function paintPayoutSchedule(){
+  const items=getScheduleItems();
+  if(!items.length){
+    $('#schedTable').innerHTML='<tr><td style="text-align:left;padding:12px;color:var(--muted)">ยังไม่มีรายการเงินคืนจากประกันในช่วงเวลาที่เลือก</td></tr>';
+    return;
+  }
+  let sum=0;
+  const body=items.map(p=>{
+    sum+=p.amt;
+    return `<tr>
+      <td><b>${fmtThaiDate(p.day,p.month,p.be)}</b></td>
+      <td>${p.age} ปี</td>
+      <td>${p.pyEnd>=0?'สิ้นปีที่ '+p.pyEnd:'—'}</td>
+      <td style="text-align:left">${esc(p.co)}</td>
+      <td style="text-align:left">${esc(p.polName)} <span class="tag" style="${p.kind==='prop'?'background:var(--prop-soft);color:var(--prop)':''}">${p.kind==='prop'?'ข้อเสนอ':'เดิม'}</span></td>
+      <td style="text-align:left;color:var(--muted)">${p.notes.length?esc(p.notes.join(', ')):'เงินคืนตามเงื่อนไข'}</td>
+      <td class="pos"><b>${fmt(p.amt)}</b></td>
+    </tr>`;
+  }).join('');
+  $('#schedTable').innerHTML=`<tr><th>วัน / เดือน / ปี พ.ศ. ที่รับเงิน</th><th>อายุลูกค้า</th><th>ปีกรมธรรม์</th><th style="text-align:left">บริษัทประกัน</th><th style="text-align:left">แบบประกัน</th><th style="text-align:left">รายการ</th><th>จำนวนเงินคืน (บาท)</th></tr>${body}<tr class="tot"><td colspan="6">รวมเงินคืนตามปฏิทิน (${items.length} รายการ)</td><td>${fmt(sum)}</td></tr>`;
+}
+
+function niceScale(min,max,n=5){
+  const span=(max-min)||1, raw=span/n, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p, s=(m<=1?1:m<=2?2:m<=5?5:10)*p;
+  const lo=Math.floor(min/s)*s, hi=Math.ceil(max/s)*s, t=[]; for(let v=lo;v<=hi+s/1e6;v+=s) t.push(v);
+  return {lo,hi,t};
+}
+function drawChart1(el,rows,P){
+  const d=rows.filter(r=>r.post); if(!d.length){el.innerHTML='';return}
+  const w=Math.max(300,el.clientWidth),h=290,m={l:52,r:10,t:12,b:26},iw=w-m.l-m.r,ih=h-m.t-m.b;
+  const mx=Math.max(1,...d.map(r=>Math.max(r.income+r.back,r.expense+r.prem)))*1.04, sc=niceScale(0,mx);
+  const Y=v=>m.t+ih-(v-sc.lo)/(sc.hi-sc.lo)*ih, bw=iw/d.length;
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="รายรับและรายจ่ายรายปีหลังเกษียณ">`;
+  sc.t.forEach(v=>{s+=`<line x1="${m.l}" x2="${w-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${compact(v)}</text>`});
+  d.forEach((r,i)=>{
+    const x=m.l+i*bw+bw*0.15, bwid=bw*0.7, y1=Y(r.income), y0=Y(0), y2=Y(r.income+r.back);
+    s+=`<rect x="${x}" y="${y1}" width="${bwid}" height="${Math.max(0,y0-y1)}" fill="var(--c-income)"/><rect x="${x}" y="${y2}" width="${bwid}" height="${Math.max(0,y1-y2)}" fill="var(--c-pay)"/>`;
+    if(r.age%5===0||i===0) s+=`<text x="${m.l+i*bw+bw/2}" y="${h-8}" text-anchor="middle">${r.age}</text>`;
+  });
+  s+=`<polyline fill="none" stroke="var(--c-exp)" stroke-width="2.2" points="${d.map((r,i)=>`${m.l+i*bw+bw/2},${Y(r.expense+r.prem)}`).join(' ')}"/>`;
+  const li=d.findIndex(r=>r.age===P.lifeExp);
+  if(li>=0){const x=m.l+li*bw+bw/2; s+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink)" stroke-dasharray="4 3"/><text class="tt" x="${x}" y="${m.t+10}" text-anchor="${li>d.length*0.7?'end':'start'}" dx="${li>d.length*0.7?-4:4}">อายุขัย ${P.lifeExp}</text>`}
+  el.innerHTML=s+'</svg>';
+}
+function drawChart2(el,P){
+  const a=R0.rows.filter(r=>r.post), b=R1.rows.filter(r=>r.post); if(!a.length){el.innerHTML='';return}
+  const hasProp=S.pol.some(p=>p.kind==='prop');
+  const w=Math.max(300,el.clientWidth),h=290,m={l:56,r:14,t:18,b:26},iw=w-m.l-m.r,ih=h-m.t-m.b;
+  const vals=a.map(r=>r.bal).concat(hasProp?b.map(r=>r.bal):[]), sc=niceScale(Math.min(0,...vals),Math.max(0,...vals));
+  const Y=v=>m.t+ih-(v-sc.lo)/(sc.hi-sc.lo)*ih, X=i=>m.l+(i/(a.length-1||1))*iw;
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="เงินสภาพคล่องสะสมหลังเกษียณ">`;
+  if(sc.lo<0) s+=`<rect x="${m.l}" y="${Y(0)}" width="${iw}" height="${Y(sc.lo)-Y(0)}" fill="var(--bad-soft)" opacity=".6"/>`;
+  sc.t.forEach(v=>{s+=`<line x1="${m.l}" x2="${w-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'var(--ink)':'var(--line)'}" ${v===0?'stroke-width="1.4"':''}/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${compact(v)}</text>`});
+  a.forEach((r,i)=>{ if(r.age%5===0||i===0) s+=`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${r.age}</text>`});
+  const line=(rows,col,runAge,dy)=>{
+    let o=`<polyline fill="none" stroke="${col}" stroke-width="2.4" points="${rows.map((r,i)=>`${X(i)},${Y(r.bal)}`).join(' ')}"/>`;
+    if(runAge!=null){const i=rows.findIndex(r=>r.age===runAge); if(i>=0){const x=X(i),y=Y(rows[i].bal),end=i>rows.length*0.75; o+=`<circle cx="${x}" cy="${y}" r="4.5" fill="${col}"/><text class="tt" x="${x}" y="${y+dy}" text-anchor="${end?'end':'start'}" dx="${end?-6:6}">หมดที่อายุ ${runAge}</text>`}}
+    return o;
+  };
+  s+=line(a,'var(--c-bal)',R0.A.runOut,-8);
+  if(hasProp) s+=line(b,'var(--prop)',R1.A.runOut,16);
+  const li=a.findIndex(r=>r.age===P.lifeExp);
+  if(li>=0){const x=X(li); s+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink)" stroke-dasharray="4 3"/><text class="tt" x="${x}" y="${m.t-4}" text-anchor="middle">อายุขัย ${P.lifeExp}</text>`}
+  el.innerHTML=s+'</svg>';
+}
+
+/* ---------- วิเคราะห์และแผนขาย ---------- */
+function painpoints(){
+  const P=S.p,A=R0.A,L=[]; const sevCls={'สูง':'hi','กลาง':'mid','ต่ำ':'lo'};
+  const add=(sev,title,ev,ap,ask)=>L.push({sev,title,ev,ap,ask});
+  if(A.runOut!=null){
+    const short=P.lifeExp-A.runOut, before=A.runOut<=P.lifeExp;
+    add(before?((short>=15||A.runOut-P.retireAge<=5)?'สูง':'กลาง'):'ต่ำ',
+      before?'เงินสภาพคล่องหมดก่อนอายุขัย':'เสี่ยงอายุยืนเกินค่าเฉลี่ย',
+      before?`เงินสภาพคล่องหมดที่อายุ ${A.runOut} ซึ่งเร็วกว่าอายุขัยเฉลี่ย ${P.lifeExp} ปีอยู่ ${short} ปี ส่วนที่ขาดสะสม ${fmt(A.shortfall)} บาท (นับเฉพาะกรมธรรม์เดิม ไม่คิดดอกเบี้ย)`:`เงินพอใช้ถึงอายุขัยเฉลี่ย แต่หมดที่อายุ ${A.runOut} หากอายุยืนกว่านั้นจะไม่มีเงินใช้`,
+      `เสริมรายได้ที่จ่ายยาวไปตลอดชีวิต ต้องมีบำนาญเพิ่มอย่างน้อย ${fmt(A.pa/12)} บาท/เดือนเริ่มตั้งแต่อายุ ${P.retireAge} หรือ ${fmt(A.pb/12)} บาท/เดือนถ้าเริ่มรับที่อายุ ${A.runOut}`,
+      'ถ้าอยู่ถึง 90 หรือ 95 ปี ตอนนั้นคิดว่าเงินจะมาจากไหนครับ');
+  }
+  if(A.expM>0&&A.incM<A.expM){
+    const c=A.incM/A.expM;
+    add(c<0.5?'สูง':c<0.8?'กลาง':'ต่ำ','รายรับประจำไม่พอรายจ่ายรายเดือน',
+      `ณ อายุ ${P.retireAge} มีรายรับประจำ ${fmt(A.incM)} บาท/เดือน เทียบกับรายจ่าย ${fmt(A.expM)} บาท/เดือน ขาดเดือนละ ${fmt(A.expM-A.incM)} บาท (ครอบคลุม ${pct(c)}) เบี้ยชราภาพจะเริ่มที่อายุ 60`,
+      `ออกแบบกระแสเงินสดประจำให้ปิดส่วนต่างนี้ เช่น แบบบำนาญหรือเงินคืนรายปีที่เริ่มจ่ายไม่เกินอายุ ${P.retireAge} อย่างน้อย ${fmt(A.expM-A.incM)} บาท/เดือน`,
+      'หลังเกษียณอยากใช้ชีวิตระดับเดิม หรือลดลงเหลือเท่าไรครับ');
+  }
+  if(A.repl!=null&&A.repl<0.7){
+    add(A.repl<0.4?'สูง':'กลาง','รายได้หลังเกษียณเทียบเงินเดือนปัจจุบันลดลงมาก',
+      `รายรับประจำเหลือ ${pct(A.repl)} ของเงินเดือนปัจจุบัน ${fmt(P.curSalary)} บาท โดยทั่วไปวางเป้า 70–80% เพื่อรักษาไลฟ์สไตล์เดิม`,
+      `เป้าหมาย 70% ของเงินเดือนคือ ${fmt(P.curSalary*0.7)} บาท/เดือน ยังขาดอีก ${fmt(Math.max(0,P.curSalary*0.7-A.incM))} บาท/เดือน ใช้เป็นตัวเลขตั้งต้นในการเสนอแผนออมหรือบำนาญ`,
+      'ตอนนี้ใช้จ่ายเดือนละเท่าไร และอะไรที่ตัดไม่ได้หลังเกษียณครับ');
+  }
+  if(A.negRanges.length){
+    const txt=A.negRanges.map(r=>r[0]===r[1]?r[0]:`${r[0]}–${r[1]}`).join(', ');
+    add(A.negYears>=10?'สูง':'กลาง','ช่วงอายุที่กระแสเงินสดรายปีติดลบ',
+      `รายปีติดลบที่อายุ ${txt} รวม ${A.negYears} ปี (รวมเงินคืนประกันแล้ว)`,
+      `จัดจังหวะเงินคืนและบำนาญให้เริ่มก่อนหรือตรงกับช่วงนี้ แทนที่จะไปเน้นก้อนตอนครบสัญญา เช่น เริ่มจ่ายบำนาญที่อายุ ${A.negRanges[0][0]}`,
+      'ช่วงไหนของเกษียณที่กังวลเรื่องเงินมากที่สุดครับ');
+  }
+  const hasHealth=S.pol.some(p=>p.kind!=='prop'&&p.cat==='health');
+  const hexp=S.exp.filter(e=>e.k==='hprem'||e.k==='opd').reduce((t,e)=>t+(+e.amt||0),0);
+  if(!hasHealth&&hexp===0){
+    add('กลาง','ยังไม่มีงบหรือแผนค่ารักษาพยาบาลหลังเกษียณ',
+      'ไม่มีประกันสุขภาพเดิมในระบบ และช่องค่าเบี้ยสุขภาพ/ค่ารักษา OPD เป็น 0 ทั้งที่ค่ารักษามักสูงขึ้นตามอายุ',
+      'เสนอประกันสุขภาพที่คุ้มครองยาวถึงอายุ 85–99 และตั้งงบเบี้ยสุขภาพในตารางค่าใช้จ่าย ดูผลได้โดยเพิ่มเป็น "ข้อเสนอใหม่" ในแท็บกรมธรรม์',
+      'ถ้าป่วยหนักตอนอายุ 70 ใครจะเป็นคนจ่ายค่ารักษาครับ');
+  }
+  if(A.obl>0&&A.saRet<A.obl){
+    add(A.saRet<A.obl*0.5?'สูง':'กลาง','ทุนคุ้มครองน้อยกว่าภาระที่ต้องดูแล',
+      `ภาระพ่อแม่ ลูก และหนี้หลังเกษียณถึงอายุขัยรวม ${fmt(A.obl)} บาท แต่ทุนคุ้มครองของกรมธรรม์เดิม ณ อายุ ${P.retireAge} มี ${fmt(A.saRet)} บาท ช่องว่าง ${fmt(A.obl-A.saRet)} บาท`,
+      'เสนอทุนชีวิตให้ครอบคลุมภาระข้างต้น เพื่อให้ครอบครัวไม่ต้องใช้เงินเกษียณของลูกค้าหากเกิดเหตุก่อนวัย',
+      'ถ้าลูกค้าเสียชีวิตก่อนวัยเกษียณ ใครต้องรับภาระต่อครับ');
+  }
+  if(P.infl===0){
+    const S3=JSON.parse(JSON.stringify(S)); S3.p.infl=3; const c3=cashflow(S3,D,PY,{prop:false}).A;
+    if(c3.runOut!=null&&(A.runOut==null||c3.runOut<A.runOut)){
+      add('กลาง','ความเสี่ยงเงินเฟ้อ',
+        `ตัวเลขตอนนี้ไม่คิดเงินเฟ้อ ถ้าค่าใช้จ่ายขึ้นปีละ 3% เงินสภาพคล่องจะหมดที่อายุ ${c3.runOut}${A.runOut!=null?` (เร็วขึ้น ${A.runOut-c3.runOut} ปี)`:''}`,
+        'เสนอแผนที่เงินคืนหรือบำนาญเพิ่มขึ้นตามอายุ (แบบขั้นบันได) หรือสัดส่วนลงทุนที่เติบโตชนะเงินเฟ้อ',
+        'ค่าใช้จ่ายเมื่อ 10 ปีก่อนเทียบกับวันนี้ต่างกันกี่เปอร์เซ็นต์ครับ');
+    }
+  }
+  if(A.preBurden>0.2||A.postPremShare>0.25){
+    add(A.preBurden>0.3?'สูง':'กลาง','ภาระเบี้ยประกันเมื่อเทียบรายได้',
+      A.preBurden>0.2?`ปีที่เบี้ยสูงสุดก่อนเกษียณคิดเป็น ${pct(A.preBurden)} ของเงินเดือนปัจจุบัน`:`หลังเกษียณเบี้ยคิดเป็น ${pct(A.postPremShare)} ของรายรับ`,
+      'ปรับให้เบี้ยจบก่อนเกษียณ หรือเลือกแบบจ่ายเบี้ยสั้นแต่คุ้มครองยาว เพื่อไม่ให้เบี้ยไปกดดันกระแสเงินสดตอนหยุดทำงาน',
+      'ถ้ารายได้หยุดลง เบี้ยที่จ่ายอยู่ตอนนี้ยังสบายใจไหมครับ');
+  }
+  const order={'สูง':0,'กลาง':1,'ต่ำ':2}; L.sort((x,y)=>order[x.sev]-order[y.sev]);
+  return L.map(p=>({...p,cls:sevCls[p.sev]}));
+}
+function paintAnalysis(){
+  const P=S.p,A=R0.A,B=R1.A,hasProp=S.pol.some(p=>p.kind==='prop');
+  const gap=A.gapM;
+  const head=`${esc(P.name)||'ลูกค้า'} อายุ ${P.ageNow} ปี เกษียณที่ ${P.retireAge}: ใช้จ่ายเดือนละ <b>${fmt(A.expM)}</b> บาท มีรายรับประจำเดือนละ <b>${fmt(A.incM)}</b> บาท ${gap<0?`ขาดเดือนละ <b>${fmt(-gap)}</b> บาท`:`เหลือเดือนละ <b>${fmt(gap)}</b> บาท`} `+
+    (A.runOut!=null?`เงินสภาพคล่องจากกรมธรรม์เดิมหมดที่อายุ <b>${A.runOut}</b>${A.runOut<=P.lifeExp?` เร็วกว่าอายุขัยเฉลี่ย ${P.lifeExp-A.runOut} ปี`:''}`:`เงินพอใช้ถึงอายุ ${MAXAGE}`)+
+    (hasProp?` · เมื่อรวมข้อเสนอ ${B.runOut!=null?`หมดที่อายุ <b>${B.runOut}</b>`:'<b>พอใช้ถึงอายุ '+MAXAGE+'</b>'}`:'');
+  const mrow=(l,a,b)=>`<tr><td>${l}</td><td>${a}</td>${hasProp?`<td>${b}</td>`:''}</tr>`;
+  const cmp=`<div class="scroll"><table class="tbl cmp"><tr><th>ตัวชี้วัด (ช่วงเกษียณถึงอายุขัย)</th><th>เฉพาะกรมธรรม์เดิม</th>${hasProp?'<th>รวมข้อเสนอ</th>':''}</tr>`+
+    mrow('เงินสภาพคล่องหมดที่อายุ',A.runOut??'พอถึง '+MAXAGE,B.runOut??'พอถึง '+MAXAGE)+
+    mrow('เงินสภาพคล่องหมดที่อายุ (รวมเงินต้นลงทุน)',A.runOutAll??'พอถึง '+MAXAGE,B.runOutAll??'พอถึง '+MAXAGE)+
+    mrow(`เงินคงเหลือ ณ อายุ ${P.lifeExp}`,fmt(A.endBal),fmt(B.endBal))+
+    mrow('เงินที่ขาดสะสมสูงสุด',fmt(A.shortfall),fmt(B.shortfall))+
+    mrow('เงินคืนจากประกันรวม',fmt(A.tBack),fmt(B.tBack))+
+    mrow('เบี้ยจ่ายรวม',fmt(A.tPrem),fmt(B.tPrem))+
+    mrow('บำนาญที่ยังต้องเสริม/เดือน (เริ่มที่อายุเกษียณ)',fmt(A.pa/12),fmt(B.pa/12))+
+    `</table></div>`+(hasProp?'':'<p class="note" style="margin-top:6px">เพิ่ม "ข้อเสนอใหม่" ในแท็บกรมธรรม์ เพื่อเทียบก่อน-หลังเสนอขาย</p>');
+  const pp=painpoints();
+  $('#analysis').innerHTML=`<div class="headline">${head}</div>
+   <div class="mgrid">
+     <div class="f calc"><span>รายรับประจำ/เดือน ณ เกษียณ</span><b>${fmt(A.incM)}</b></div>
+     <div class="f calc"><span>ครอบคลุมค่าใช้จ่าย</span><b>${pct(A.cov)}</b></div>
+     <div class="f calc"><span>เทียบเงินเดือนปัจจุบัน</span><b>${pct(A.repl)}</b></div>
+     <div class="f calc"><span>ปีที่กระแสเงินสดติดลบ (ถึงอายุขัย)</span><b>${A.negYears} ปี</b></div>
+     <div class="f calc"><span>บำนาญที่ควรเสริม/เดือน (เริ่มอายุ ${P.retireAge})</span><b>${fmt(A.pa/12)}</b></div>
+     <div class="f calc"><span>หรือเริ่มรับตอนเงินหมด${A.runOut!=null?` (อายุ ${A.runOut})`:''}</span><b>${fmt(A.pb/12)}</b></div>
+   </div>
+   <h3 class="sech">ก่อนและหลังเสนอแผน</h3>${cmp}
+   <div class="charts" style="margin-top:12px"><div class="chartbox"><h3>เงินสภาพคล่องสะสม</h3><div class="legend"><span><i class="ln" style="background:var(--c-bal)"></i>เฉพาะกรมธรรม์เดิม</span>${hasProp?'<span><i class="ln" style="background:var(--prop)"></i>รวมข้อเสนอ</span>':''}</div><div id="ch3"></div></div></div>
+   <h3 class="sech">Pain point ที่พบและแนวทางนำเสนอ</h3>
+   <p class="note">เรียงตามความรุนแรง คำนวณจากกรมธรรม์เดิมเป็นฐาน ตัวเลขเปลี่ยนตามข้อมูลในสามแท็บแรก</p>
+   ${pp.length?`<div class="pps">${pp.map(p=>`<article class="pp"><h4><span class="sev ${p.cls}">${p.sev}</span>${p.title}</h4><p>${p.ev}</p><p class="ap"><b>แนวทางเสนอ</b> ${p.ap}</p><p class="ask">คำถามชวนคุย: ${p.ask}</p></article>`).join('')}</div>`:'<p>ไม่พบ pain point เด่นจากข้อมูลที่กรอก ตรวจสอบว่าใส่ค่าใช้จ่ายและเงินเดือนครบหรือยัง</p>'}`;
+  drawChart2($('#ch3'),P);
+}
+
+/* ---------- ชุดสูตรสำเร็จรูปสำหรับเงื่อนไขการคืนเงินทั้ง 3 รูปแบบ ---------- */
+function applyPreset(pl, key){
+  const end=+pl.end||90;
+  const pt=+pl.pt||S.p.retireAge;
+  const pf=+pl.pf||S.p.ageNow;
+  const retAge=Math.max(55, Math.min(end-1, S.p.retireAge||60));
+  if(key==='pat1'){
+    // 1. คืนที่เดียวครบสัญญา ปีสุดท้าย คืนเป็น % ของทุนเริ่มต้น
+    pl.rules.push({refBy:'age',f:end,t:end,ev:1,v:100,base:'sa0',aft:false,note:'คืนก้อนเดียวครบสัญญา'});
+  }else if(key==='pat2'){
+    // 2. คืนระหว่างสัญญาขั้นบันได + ก้อนครบอายุ 55/60/65/70 + หลังจากนั้นคืนขั้นบันได % ของทุนเริ่มต้น
+    if(pf+2 < retAge){
+      pl.rules.push({refBy:'age',f:pf+2,t:retAge-1,ev:2,v:2,base:'sa0',aft:false,note:'คืนระหว่างสัญญาก่อนเกษียณ'});
+    }
+    pl.rules.push({refBy:'age',f:retAge,t:retAge,ev:1,v:20,base:'sa0',aft:false,note:`เงินก้อนครบอายุ ${retAge}`});
+    if(retAge+1 <= Math.min(end,70)){
+      pl.rules.push({refBy:'age',f:retAge+1,t:Math.min(end,70),ev:1,v:10,base:'sa0',aft:false,note:'บำนาญขั้นบันไดช่วงที่ 1'});
+    }
+    if(71 <= end){
+      pl.rules.push({refBy:'age',f:71,t:Math.min(end,80),ev:1,v:15,base:'sa0',aft:false,note:'บำนาญขั้นบันไดช่วงที่ 2'});
+    }
+    if(81 <= end){
+      pl.rules.push({refBy:'age',f:81,t:end,ev:1,v:20,base:'sa0',aft:false,note:'บำนาญขั้นบันไดช่วงที่ 3'});
+    }
+  }else if(key==='pat3_step'){
+    // 3ก. คืนเพิ่มขึ้นตามช่วงอายุ (เช่น 60-64, 65-69, 70-74, 75-79, 80+) + ปีสุดท้ายคืน % ทุนเริ่มต้น
+    const startA=Math.max(pt+1, 60);
+    const bands=[[startA,64,10],[65,69,12],[70,74,15],[75,79,18],[80,end-1,20]];
+    bands.forEach(([a1,a2,pctVal],idx)=>{
+      if(a1<=a2 && a1<end) pl.rules.push({refBy:'age',f:a1,t:a2,ev:1,v:pctVal,base:'sa0',aft:false,note:`เงินคืนช่วงอายุ ${a1}-${a2}`});
+    });
+    pl.rules.push({refBy:'age',f:end,t:end,ev:1,v:100,base:'sa0',aft:false,note:'ก้อนครบสัญญาปีสุดท้าย'});
+  }else if(key==='pat3_eq'){
+    // 3ข. คืนเป็น % เท่ากันทุกปีหลังจ่ายเบี้ยครบ + ปีสุดท้ายคืน % ของทุนเริ่มต้น
+    pl.rules.push({refBy:'age',f:pt+1,t:end-1,ev:1,v:8,base:'sa0',aft:true,note:'คืนสม่ำเสมอทุกปี'});
+    pl.rules.push({refBy:'age',f:end,t:end,ev:1,v:100,base:'sa0',aft:false,note:'คืนก้อนครบสัญญา'});
+  }else if(key==='max_mat'){
+    // ครบสัญญา มากกว่าระหว่าง % ทุนเริ่มต้น กับ 100% เบี้ยสะสม
+    pl.rules.push({refBy:'age',f:end,t:end,ev:1,v:100,base:'max_sa0_cum',aft:false,note:'ครบสัญญา MAX(%ทุน, 100%เบี้ยสะสม)'});
+  }
+}
+
+/* ---------- การกระทำของปุ่ม ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
+async function copyText(txt,msg){
+  try{await navigator.clipboard.writeText(txt);toast(msg||'คัดลอกแล้ว')}
+  catch(e){showIO('ข้อความสำหรับคัดลอก',txt);toast('เลือกข้อความให้แล้ว กดคัดลอกค้างเพื่อคัดลอก')}
+}
+function showIO(title,txt){$('#io').hidden=false;$('#iotitle').textContent=title;const a=$('#iotext');a.value=txt;a.focus();a.select()}
+const armed={};
+function arm(btn,key,run){
+  if(armed[key]){clearTimeout(armed[key].h);btn.classList.remove('armed');btn.textContent=armed[key].t;delete armed[key];run();return}
+  armed[key]={t:btn.textContent,h:setTimeout(()=>{btn.classList.remove('armed');btn.textContent=armed[key].t;delete armed[key]},3000)};
+  btn.classList.add('armed');btn.textContent='กดอีกครั้งเพื่อยืนยัน';
+}
+function fullRender(){renderPanels();renderPolicies();syncInputs();update()}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const [act,x,y]=b.dataset.act.split(':'), i=+x, j=+y;
+  switch(act){
+    case 'copyJSON': copyText(JSON.stringify(S),'คัดลอกข้อมูลเคสแล้ว'); break;
+    case 'openLoad': showIO('วางข้อมูลเคส (JSON) แล้วกด "โหลดข้อมูลนี้"',''); break;
+    case 'closeIO': $('#io').hidden=true; break;
+    case 'copyBox': copyText($('#iotext').value); break;
+    case 'applyJSON': try{const o=JSON.parse($('#iotext').value); if(!o.p||!o.pol||!o.exp||!o.eld) throw 0; S=normalizeState(o); $('#io').hidden=true; fullRender(); toast('โหลดข้อมูลแล้ว')}catch(err){toast('ข้อมูลไม่ถูกต้อง ตรวจว่าวางครบทั้งก้อน')} break;
+    case 'reset': arm(b,'reset',()=>{S=defaultState();fullRender();toast('โหลดตัวอย่างแล้ว')}); break;
+    case 'useEst': S.p.finalSalary=Math.round(D.estFinal); syncInputs(); schedule(); break;
+    case 'addEld': S.eld.push({a:null,m:0}); renderBoxes(); syncInputs(); schedule(); break;
+    case 'delEld': S.eld.splice(i,1); renderBoxes(); syncInputs(); schedule(); break;
+    case 'addPol': {
+      const np=normalizePolicy({
+        id:nextId++,name:'',co:'บมจ. เมืองไทยประกันชีวิต',coCustom:'',kind:x,cat:x==='prop'?'pension':'saving',
+        startDay:15,startMonth:6,startYear:S.p.baseYear,payDateMode:'anniv',payDay:15,payMonth:6,
+        sa0:0,prem:0,pf:S.p.ageNow,pt:S.p.ageNow+9,end:90,paid:0,open:true,rules:[],steps:[],ov:{}
+      },S.p);
+      S.pol.push(np); renderPolicies(); schedule(); break;
+    }
+    case 'delPol': arm(b,'dp'+i,()=>{S.pol.splice(i,1);renderPolicies();schedule()}); break;
+    case 'dupPol': {const c=JSON.parse(JSON.stringify(S.pol[i]));c.id=nextId++;c.name=(c.name||'')+' (สำเนา)';S.pol.splice(i+1,0,c);renderPolicies();schedule();break}
+    case 'togPol': {const pl=S.pol[i];pl.open=pl.open===false;$('#pb'+i).hidden=pl.open===false;b.textContent=pl.open===false?'ขยาย':'พับ';save();break}
+    case 'calcPaid': {
+      const pl=S.pol[i];
+      const yrsPaid=Math.max(0, Math.min(S.p.ageNow-1, +pl.pt||0) - (+pl.pf||S.p.ageNow) + 1);
+      pl.paid=yrsPaid * (+pl.prem||0);
+      syncInputs(); schedule();
+      toast(`คำนวณเบี้ยสะสม ${yrsPaid} ปี = ${fmt(pl.paid)} บาท`);
+      break;
+    }
+    case 'addRule': S.pol[i].rules.push({refBy:'age',f:S.pol[i].pt+1,t:null,ev:1,v:5,base:'sa0',aft:false,note:''}); renderPolicies(); schedule(); break;
+    case 'delRule': S.pol[i].rules.splice(j,1); renderPolicies(); schedule(); break;
+    case 'preset': applyPreset(S.pol[i], y); renderPolicies(); schedule(); toast('เพิ่มเงื่อนไขสำเร็จรูปแล้ว'); break;
+    case 'addStep': S.pol[i].steps.push({f:S.pol[i].pt+1,v:100,u:'pct'}); renderPolicies(); schedule(); break;
+    case 'delStep': S.pol[i].steps.splice(j,1); renderPolicies(); schedule(); break;
+    case 'clearOv': S.pol[i].ov={}; renderPolicies(); schedule(); break;
+    case 'importOv': {const rows=parseGrid($(`[data-paste="${i}"]`).value); if(!rows.length){toast('อ่านตารางไม่ได้ ต้องมีอย่างน้อย 4 คอลัมน์ตัวเลข');break}
+      const pl=S.pol[i];pl.ov=pl.ov||{};rows.forEach(r=>{pl.ov[r.a]={p:r.p,b:r.b,s:r.s}});pl.go=true;$(`[data-paste="${i}"]`).value='';renderPolicies();schedule();toast(`นำเข้า ${rows.length} แถวแล้ว`);break}
+    case 'copyTable': {
+      const d=$('#detailCols').checked, sd=$('#showDateCol').checked;
+      const head=['ปี พ.ศ.','ปีที่','อายุ'].concat(d?['ประกันสังคม','เบี้ยชราภาพ','บำนาญอาชีพ','ปันผล/เช่า/อื่นๆ','ผลตอบแทนลงทุน']:[],['รายรับหลังเกษียณ','เงินคืนจากประกัน'],sd?['วัน/เดือนรับเงินคืน']:[],['รวมรายรับ','รายจ่ายหลังเกษียณ','ค่าเบี้ยประกัน','รวมรายจ่าย','ส่วนต่าง','เงินคงเหลือสะสม','ทุนคุ้มครอง']);
+      const body=CUR.rows.map(r=>{
+        const dtTxt=(r.payouts||[]).map(p=>`${fmtThaiDate(p.day,p.month,null,true)} (${fmt(p.amt)} - ${p.polName})`).join(' | ');
+        return [r.be,r.i,r.age].concat(d?[r.ss,r.eld,r.occ,r.div+r.rent+r.oth,r.inv].map(Math.round):[],[Math.round(r.income),Math.round(r.back)],sd?[dtTxt]:[],[Math.round(r.totalIn),Math.round(r.expense),Math.round(r.prem),Math.round(r.totalOut),Math.round(r.gap)],[r.bal==null?'':Math.round(r.bal),Math.round(r.sa)]).join('\t');
+      });
+      copyText([head.join('\t')].concat(body).join('\n'),'คัดลอกตารางแล้ว วางใน Excel หรือ Numbers ได้เลย'); break;
+    }
+    case 'copySched': {
+      const items=getScheduleItems();
+      const head=['วัน/เดือน/ปี พ.ศ.','อายุลูกค้า','ปีกรมธรรม์','บริษัทประกัน','แบบประกัน','รายการ','จำนวนเงินคืน'];
+      const body=items.map(p=>[fmtThaiDate(p.day,p.month,p.be),p.age,p.pyEnd,p.co,p.polName,p.notes.join(', ')||'เงินคืนตามเงื่อนไข',Math.round(p.amt)].join('\t'));
+      copyText([head.join('\t')].concat(body).join('\n'),'คัดลอกปฏิทินเงินคืนแล้ว'); break;
+    }
+  }
+});
+document.addEventListener('toggle',e=>{const t=e.target; if(t.dataset&&t.dataset.go!==undefined){S.pol[+t.dataset.go].go=t.open;save()}},true);
+
+/* ---------- แท็บ ---------- */
+function showTab(n){
+  if(!['profile','policy','cashflow','analysis'].includes(n)) n='profile';
+  tabNow=n;
+  $$('.tab').forEach(s=>s.hidden=s.id!=='tab-'+n);
+  $$('.tab-btn').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n));
+  if(D) paint();
+}
+$$('.tab-btn').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.tab}));
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+let rz; window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(D&&(tabNow==='cashflow'||tabNow==='analysis')) paint()},150)});
+
+renderPanels(); renderPolicies(); syncInputs();
+update(); showTab(location.hash.slice(1));
+</script>
+</body>
+</html>
