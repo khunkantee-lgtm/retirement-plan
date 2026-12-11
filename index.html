@@ -8,18 +8,18 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#0f1b2d; --muted:#64748b; --line:#e5e9f2; --bg:#f4f6fb; --card:#fff;
-  --navy:#1e2a5a; --navy2:#3b3fb6;
-  --indigo:#5b5bf0; --violet:#8b5cf6; --teal:#0fb5a6; --sky:#0ea5e9;
-  --green:#10a36b; --amber:#f59e0b; --rose:#f43f6e; --red:#e11d48;
-  --soft-blue:#eef0ff; --soft-rose:#fff0f4; --soft-green:#e8f8f1; --soft-amber:#fff6e5; --soft-teal:#e6f8f6;
+  --ink:#1d2433; --muted:#5f6b7d; --line:#d9dee7; --bg:#f3f5f9; --card:#fff;
+  --navy:#16324f; --navy2:#1f4870;
+  --indigo:#1f4870; --violet:#3d5a80; --teal:#2e8b57; --sky:#3d5a80;
+  --green:#1f7a4d; --amber:#d68a00; --rose:#b3204a; --red:#b3204a;
+  --soft-blue:#e8f0f8; --soft-rose:#fbeaf0; --soft-green:#e7f4ec; --soft-amber:#fff6e5; --soft-teal:#e7f4ec;
   --acc:var(--indigo); --acc2:var(--violet);
   --shadow:0 1px 2px rgba(15,27,45,.04),0 8px 24px -12px rgba(30,42,90,.18);
   --r:18px;
 }
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);
-  background:radial-gradient(1200px 500px at 100% -10%,#e7e9ff 0,transparent 60%),radial-gradient(900px 500px at -10% 10%,#dff7f4 0,transparent 55%),var(--bg);
+  background:var(--bg);
   background-attachment:fixed;
   font-family:"IBM Plex Sans Thai","Sukhumvit Set","Sarabun","Thonburi","Leelawadee UI","Tahoma",sans-serif;
   font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
@@ -27,17 +27,17 @@ h1,h2,h3,.kpi .v,.sheet-head .who,nav.tabs button{font-family:"Prompt","IBM Plex
 
 /* ---------- Header ---------- */
 header{position:relative;overflow:hidden;color:#fff;padding:20px 24px 22px;
-  background:linear-gradient(120deg,#141c46 0%,#2b2f8f 45%,#5b3fd6 75%,#0fb5a6 120%);
+  background:linear-gradient(90deg,#16324f,#1f4870 70%,#b3204a);
   display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 header::before,header::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
 header::before{width:340px;height:340px;right:-80px;top:-200px;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%)}
-header::after{width:260px;height:260px;left:30%;bottom:-200px;background:radial-gradient(circle,rgba(15,181,166,.45),transparent 65%)}
+header::after{width:260px;height:260px;left:30%;bottom:-200px;background:radial-gradient(circle,rgba(179,32,74,.45),transparent 65%)}
 .brand{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
 .logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
-  background:linear-gradient(135deg,#fff 0%,#d9dcff 100%);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  background:linear-gradient(135deg,#fff 0%,#d6e2ef 100%);box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .logo svg{width:28px;height:28px}
 header h1{margin:0;font-size:21px;font-weight:700;letter-spacing:1.5px}
-header h1 span{background:linear-gradient(90deg,#7ff0e1,#b9b5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+header h1 span{background:linear-gradient(90deg,#ffd1e6,#cfe0f5);-webkit-background-clip:text;background-clip:text;color:transparent}
 header .sub{font-size:12.5px;opacity:.82;margin-top:2px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
 button{font:inherit;border:0;border-radius:12px;padding:9px 15px;cursor:pointer;font-weight:600;font-size:14px;transition:transform .12s ease,box-shadow .12s ease,background .12s}
@@ -46,13 +46,13 @@ button:active{transform:translateY(0)}
 .b-new{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
 .b-new:hover{background:rgba(255,255,255,.24)}
 .b-load{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
-.b-save{background:linear-gradient(135deg,#14d1bd,#0c9e90);color:#fff;box-shadow:0 6px 16px -6px rgba(15,181,166,.8)}
-.b-print{background:#fff;color:#2b2f8f;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
-.b-add,.calcbox button:not(.b-ghost):not(.b-del){background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;box-shadow:0 6px 16px -8px rgba(91,91,240,.9)}
-.b-del{background:#fff0f3;color:var(--red);padding:6px 11px;font-size:13px;border-radius:10px}
-.b-del:hover{background:#ffe0e8}
-.b-ghost{background:var(--soft-blue);color:#3b3fb6}
-.b-ghost:hover{background:#e1e4ff}
+.b-save{background:linear-gradient(135deg,#3aa56c,#1f7a4d);color:#fff;box-shadow:0 6px 16px -6px rgba(179,32,74,.8)}
+.b-print{background:#fff;color:#16324f;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+.b-add,.calcbox button:not(.b-ghost):not(.b-del){background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;box-shadow:0 6px 16px -8px rgba(31,72,112,.9)}
+.b-del{background:#fbeaf0;color:var(--red);padding:6px 11px;font-size:13px;border-radius:10px}
+.b-del:hover{background:#f7d6e2}
+.b-ghost{background:var(--soft-blue);color:#1f4870}
+.b-ghost:hover{background:#dde8f3}
 
 /* ---------- Tabs ---------- */
 nav.tabs{position:sticky;top:0;z-index:5;display:flex;overflow-x:auto;gap:6px;padding:10px 14px;
@@ -65,21 +65,21 @@ nav.tabs button.on{color:#fff;font-weight:600;background:linear-gradient(135deg,
 nav.tabs .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:12px;margin-right:8px;
   background:color-mix(in srgb,var(--tc1) 14%,#fff);color:var(--tc1);font-weight:700}
 nav.tabs button.on .n{background:rgba(255,255,255,.25);color:#fff}
-nav.tabs button[data-t="t1"]{--tc1:#5b5bf0;--tc2:#8b5cf6}
-nav.tabs button[data-t="t2"]{--tc1:#0ea5e9;--tc2:#0fb5a6}
-nav.tabs button[data-t="t3"]{--tc1:#0fb5a6;--tc2:#10a36b}
-nav.tabs button[data-t="t4"]{--tc1:#f43f6e;--tc2:#f59e0b}
-nav.tabs button[data-t="t5"]{--tc1:#8b5cf6;--tc2:#ec4899}
+nav.tabs button[data-t="t1"]{--tc1:#1f4870;--tc2:#3d5a80}
+nav.tabs button[data-t="t2"]{--tc1:#3d5a80;--tc2:#2e8b57}
+nav.tabs button[data-t="t3"]{--tc1:#2e8b57;--tc2:#1f7a4d}
+nav.tabs button[data-t="t4"]{--tc1:#b3204a;--tc2:#d68a00}
+nav.tabs button[data-t="t5"]{--tc1:#3d5a80;--tc2:#d6157f}
 
 /* ---------- Layout ---------- */
 main{max-width:1200px;margin:0 auto;padding:20px 16px}
 section.tab{display:none}section.tab.on{display:block;animation:fade .25s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-#t1{--acc:#5b5bf0;--acc2:#8b5cf6}
-#t2{--acc:#0ea5e9;--acc2:#0fb5a6}
-#t3{--acc:#0fb5a6;--acc2:#10a36b}
-#t4{--acc:#f43f6e;--acc2:#f59e0b}
-#t5{--acc:#8b5cf6;--acc2:#ec4899}
+#t1{--acc:#1f4870;--acc2:#3d5a80}
+#t2{--acc:#3d5a80;--acc2:#2e8b57}
+#t3{--acc:#2e8b57;--acc2:#1f7a4d}
+#t4{--acc:#b3204a;--acc2:#d68a00}
+#t5{--acc:#3d5a80;--acc2:#d6157f}
 .card{position:relative;background:var(--card);border:1px solid rgba(229,233,242,.9);border-radius:var(--r);padding:20px 22px;margin-bottom:18px;box-shadow:var(--shadow);overflow:hidden}
 .card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
 .card h2{margin:0 0 14px;font-size:17.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:10px}
@@ -112,10 +112,10 @@ textarea{min-height:70px;resize:vertical}
 .kpi .t{font-size:12.5px;opacity:.9;font-weight:500}
 .kpi .v{font-size:23px;font-weight:700;letter-spacing:.2px;margin-top:2px;font-variant-numeric:tabular-nums}
 .kpi .s{font-size:12px;opacity:.85;min-height:1em}
-.k-blue{background:linear-gradient(135deg,#4f52e8,#8b6cf6)}
-.k-rose{background:linear-gradient(135deg,#f43f6e,#fb7c5a)}
-.k-green{background:linear-gradient(135deg,#0fb5a6,#14c97a)}
-.k-amber{background:linear-gradient(135deg,#f59e0b,#f7c548);color:#3d2700}
+.k-blue{background:linear-gradient(135deg,#1f4870,#3d5a80)}
+.k-rose{background:linear-gradient(135deg,#b3204a,#d6157f)}
+.k-green{background:linear-gradient(135deg,#2e8b57,#2e8b57)}
+.k-amber{background:linear-gradient(135deg,#d68a00,#e0a93a);color:#3d2700}
 .k-blue .v,.k-rose .v,.k-green .v,.k-amber .v{color:inherit}
 
 /* ---------- Tables ---------- */
@@ -123,12 +123,12 @@ textarea{min-height:70px;resize:vertical}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 th,td{padding:8px 10px;border-bottom:1px solid #eef1f6;text-align:right;white-space:nowrap}
 th{position:sticky;top:0;z-index:1;font-weight:600;text-align:center;color:#fff;font-size:12.5px;
-  background:#283380}
+  background:#16324f}
 tbody tr:nth-child(even) td{background:#fafbfe}
-tbody tr:hover td{background:#f1f3ff}
+tbody tr:hover td{background:#eef3f9}
 td.l,th.l{text-align:left}td.c{text-align:center}
 tr.ret td{background:#fff3dc!important;font-weight:600}
-tr.now td{background:#e9ebff!important;font-weight:700;color:#2b2f8f}
+tr.now td{background:#e8f0f8!important;font-weight:700;color:#16324f}
 tfoot td{font-weight:700;background:#f1f4fb;border-top:2px solid #d9def0}
 .neg{color:var(--red);font-weight:600}.pos{color:var(--green)}
 
@@ -136,15 +136,15 @@ tfoot td{font-weight:700;background:#f1f4fb;border-top:2px solid #d9def0}
 .pol{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px;
   background:linear-gradient(180deg,#fff 0,#fafbff 100%);border-left:5px solid var(--sky)}
 .pol-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
-.pol-head b{font-family:"Prompt",sans-serif;font-weight:600;font-size:15.5px;color:#0b6c96}
+.pol-head b{font-family:"Prompt",sans-serif;font-weight:600;font-size:15.5px;color:#1f4870}
 .cbrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end;border:1px solid #e3e8f3;border-radius:14px;padding:10px;margin:8px 0;background:#fff}
 .cbadd{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.cbgrid{margin:10px 0}
-.cbgrid summary{cursor:pointer;font-weight:600;color:#0b6c96;font-size:14px}
+.cbgrid summary{cursor:pointer;font-weight:600;color:#1f4870;font-size:14px}
 .cbcells{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0}
 .cbc span{display:block;font-size:11.5px;color:var(--muted)}.cbc input{width:100%;padding:7px 9px}
-.cbc input.ov{background:#fff6d6;border-color:#f5b83d;font-weight:600}
-.calcbox{border:1.5px dashed #a9c6ee;border-radius:16px;padding:12px 16px;margin:10px 0 14px;background:linear-gradient(135deg,#f3f8ff,#f2fbfa)}
-.calcbox summary{cursor:pointer;font-weight:600;color:#0b6c96}
+.cbc input.ov{background:#fff6d6;border-color:#d99a2b;font-weight:600}
+.calcbox{border:1.5px dashed #b9cce3;border-radius:16px;padding:12px 16px;margin:10px 0 14px;background:linear-gradient(135deg,#f3f8ff,#f2f9f4)}
+.calcbox summary{cursor:pointer;font-weight:600;color:#1f4870}
 .rdlist{margin:8px 0;padding-left:18px;font-size:14px}.rdlist li{margin:6px 0}
 details{margin-top:10px}
 details summary{cursor:pointer;color:var(--acc);font-weight:600;margin:6px 0;list-style:none;display:flex;align-items:center;gap:8px}
@@ -153,7 +153,7 @@ details summary::before{content:"";width:8px;height:8px;border-right:2px solid c
 details[open]>summary::before{transform:rotate(45deg)}
 
 /* ---------- Gap analysis ---------- */
-.gap{display:grid;grid-template-columns:210px 1fr 130px;gap:12px;align-items:center;padding:14px 0;border-bottom:1px dashed #e5e9f2}
+.gap{display:grid;grid-template-columns:210px 1fr 130px;gap:12px;align-items:center;padding:14px 0;border-bottom:1px dashed #d9dee7}
 .gap:last-child{border-bottom:0}
 .gap .name{font-weight:700;color:var(--ink);font-family:"Prompt",sans-serif}
 .gap .name small{display:block;font-weight:400;color:var(--muted);font-size:12px;font-family:"IBM Plex Sans Thai",sans-serif}
@@ -167,15 +167,15 @@ details[open]>summary::before{transform:rotate(45deg)}
 @media (max-width:700px){.gap{grid-template-columns:1fr}.gap .det{grid-column:1}}
 .insight{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .insight .box{border-radius:16px;padding:14px 16px;font-size:13.5px;border:1px solid var(--line);background:#fff}
-.insight .box:nth-child(1){background:linear-gradient(135deg,#fff0f4,#fff);border-color:#ffd3df}
-.insight .box:nth-child(2){background:linear-gradient(135deg,#eef0ff,#fff);border-color:#d8dbff}
-.insight .box:nth-child(3){background:linear-gradient(135deg,#e6f8f6,#fff);border-color:#c4ede8}
+.insight .box:nth-child(1){background:linear-gradient(135deg,#fbeaf0,#fff);border-color:#f3c6d6}
+.insight .box:nth-child(2){background:linear-gradient(135deg,#e8f0f8,#fff);border-color:#d6e2ef}
+.insight .box:nth-child(3){background:linear-gradient(135deg,#e7f4ec,#fff);border-color:#cfe8d8}
 .insight .box:nth-child(4){background:linear-gradient(135deg,#fff6e5,#fff);border-color:#fde2ad}
 .insight .box b{color:var(--ink);font-family:"Prompt",sans-serif;font-weight:600;display:block;margin-bottom:4px}
 
 /* ---------- Report head ---------- */
 .sheet-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:4px 0 14px;margin-bottom:6px;border-bottom:1px solid var(--line)}
-.sheet-head .who{font-size:22px;font-weight:700;background:linear-gradient(90deg,#1e2a5a,#0fb5a6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sheet-head .who{font-size:22px;font-weight:700;background:linear-gradient(90deg,#16324f,#2e8b57);-webkit-background-clip:text;background-clip:text;color:transparent}
 svg text{font-family:inherit}
 footer{text-align:center;font-size:12px;color:var(--muted);padding:14px 16px 34px}
 .print-only{display:none}
@@ -198,10 +198,10 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:14px 16px 34p
 /* ---------- Policy cards + modal ---------- */
 .pgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));margin:6px 0 4px}
 .pcard{border:1px solid var(--line);border-radius:18px;padding:16px;background:linear-gradient(160deg,#fff 0,#f5f9ff 100%);cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
-.pcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#0ea5e9,#0fb5a6)}
+.pcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#3d5a80,#2e8b57)}
 .pcard:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .pc-top{display:flex;gap:12px;align-items:flex-start}
-.pc-no{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#0ea5e9,#0fb5a6);font-family:"Prompt",sans-serif}
+.pc-no{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#3d5a80,#2e8b57);font-family:"Prompt",sans-serif}
 .pc-name{flex:1;min-width:0}.pc-name b{font-family:"Prompt",sans-serif;font-weight:600;font-size:15.5px;display:block}
 .chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .chip.ok{background:var(--soft-green);color:var(--green)}.chip.mid{background:var(--soft-amber);color:#b86e00}.chip.bad{background:var(--soft-rose);color:var(--red)}
@@ -210,16 +210,16 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:14px 16px 34p
 .pc-stats span{display:block;font-size:11.5px;color:var(--muted)}.pc-stats b{font-size:15px;font-variant-numeric:tabular-nums}
 .pc-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .pc-act{display:flex;gap:6px}.pc-act button{padding:6px 11px;font-size:13px}
-.pcard-add{min-height:180px;border:2px dashed #b8c6ea;border-radius:18px;background:rgba(255,255,255,.6);color:#3b3fb6;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.pcard-add span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 8px 18px -8px rgba(91,91,240,.9)}
+.pcard-add{min-height:180px;border:2px dashed #b9cce3;border-radius:18px;background:rgba(255,255,255,.6);color:#1f4870;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.pcard-add span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 8px 18px -8px rgba(31,72,112,.9)}
 .pcard-add:hover{background:#fff;border-color:var(--indigo)}
 body.lock{overflow:hidden}
 .modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
 .modal-bg{position:absolute;inset:0;background:rgba(15,27,45,.55);backdrop-filter:blur(3px);animation:fade .2s}
-.modal-box{position:relative;width:min(980px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:#f7f9fd;border-radius:22px;box-shadow:0 30px 80px -20px rgba(15,27,45,.6);overflow:hidden;animation:pop .22s ease;--acc:#0ea5e9;--acc2:#0fb5a6}
+.modal-box{position:relative;width:min(980px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:#f7f9fd;border-radius:22px;box-shadow:0 30px 80px -20px rgba(15,27,45,.6);overflow:hidden;animation:pop .22s ease;--acc:#3d5a80;--acc2:#2e8b57}
 @keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
-.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;color:#fff;background:linear-gradient(120deg,#0b5d86,#0ea5e9 55%,#0fb5a6)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;color:#fff;background:linear-gradient(120deg,#16324f,#3d5a80 55%,#2e8b57)}
 .modal-head b{font-family:"Prompt",sans-serif;font-size:18px;font-weight:600}
 .pm-sub{font-size:12.5px;opacity:.85}
 .modal-head .x{background:rgba(255,255,255,.2);color:#fff;width:38px;height:38px;border-radius:50%;padding:0;font-size:16px}
@@ -227,59 +227,59 @@ body.lock{overflow:hidden}
 .modal-steps{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);scrollbar-width:none}
 .modal-steps::-webkit-scrollbar{display:none}
 .modal-steps button{background:#f1f5fb;color:#334155;font-weight:500;font-size:13px;padding:6px 12px 6px 6px;border-radius:999px;white-space:nowrap}
-.modal-steps button span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#0ea5e9,#0fb5a6);color:#fff;font-size:11px;margin-right:6px}
+.modal-steps button span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#3d5a80,#2e8b57);color:#fff;font-size:11px;margin-right:6px}
 .modal-body{overflow-y:auto;padding:16px 18px;flex:1;overscroll-behavior:contain}
 .modal-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;background:#fff;border-top:1px solid var(--line);font-size:14px}
 .psec{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px;scroll-margin-top:8px}
 .psec-h{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-.psec-n{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;background:linear-gradient(135deg,#0ea5e9,#0fb5a6);font-family:"Prompt",sans-serif}
+.psec-n{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;background:linear-gradient(135deg,#3d5a80,#2e8b57);font-family:"Prompt",sans-serif}
 .psec-h b{font-family:"Prompt",sans-serif;font-weight:600;font-size:16px}
 .psec .calcbox{margin-top:12px}
-.cb-title{font-weight:600;color:#0b6c96;margin-bottom:10px;font-size:14px}
-.tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-weight:600;vertical-align:middle}
+.cb-title{font-weight:600;color:#1f4870;margin-bottom:10px;font-size:14px}
+.tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:999px;background:#e8f0f8;color:#1f4870;font-weight:600;vertical-align:middle}
 .tip{background:#fff7e6;border:1px solid #fbd78a;border-radius:12px;padding:10px 12px;font-size:13px;margin:8px 0;color:#6b4a00}
-.infobox{background:linear-gradient(135deg,#ecfdf9,#f0f9ff);border:1px solid #bfe9e3;border-radius:14px;padding:10px 14px;font-size:13.5px;margin-bottom:10px}
-.cbrow{position:relative}.cbrow.mat{border-color:#c7d2fe;background:#f8f9ff}
-.cbhint{grid-column:1/-1;font-size:12.5px;color:#0b6c96;font-weight:500}.cbhint:empty{display:none}
-.cbc em{display:block;font-style:normal;color:#0b6c96;font-size:11px}
+.infobox{background:linear-gradient(135deg,#f2f9f4,#eef3f9);border:1px solid #cfe8d8;border-radius:14px;padding:10px 14px;font-size:13.5px;margin-bottom:10px}
+.cbrow{position:relative}.cbrow.mat{border-color:#c9d7e8;background:#f5f8fb}
+.cbhint{grid-column:1/-1;font-size:12.5px;color:#1f4870;font-weight:500}.cbhint:empty{display:none}
+.cbc em{display:block;font-style:normal;color:#1f4870;font-size:11px}
 .cbcells{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 @media (max-width:640px){.modal{padding:0}.modal-box{max-height:100vh;height:100%;border-radius:0}.pgrid{grid-template-columns:1fr}}
 /* ตารางกระแสเงินสด: คอลัมน์กว้างเท่ากัน */
 #r-table{table-layout:fixed;min-width:1500px}
 #r-table th{white-space:normal;line-height:1.3;vertical-align:middle}
 #r-table th:nth-child(-n+3){width:62px}
-#r-table th:nth-child(5){background:#0d8f84}
-#r-table td:nth-child(5){color:#0b7a70;font-weight:600}
+#r-table th:nth-child(5){background:#1f7a4d}
+#r-table td:nth-child(5){color:#1f7a4d;font-weight:600}
 @media print{.modal{display:none!important}#r-table{min-width:0}}
-.agewarn{background:linear-gradient(135deg,#fff1f4,#ffe6ec);border-color:#fdb4c4;color:#8a1538;align-items:center;flex-wrap:wrap}
+.agewarn{background:linear-gradient(135deg,#fbeaf0,#fbeaf0);border-color:#eeb3c8;color:#8a1538;align-items:center;flex-wrap:wrap}
 .agewarn::before{content:"⚠️"}
 .agewarn button{padding:6px 12px;font-size:13px;margin-left:auto}
 
 /* ---------- สวัสดิการกลุ่ม + เป้าหมาย ---------- */
-.gwbox{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:linear-gradient(160deg,#fff,#f7f6ff)}
+.gwbox{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:linear-gradient(160deg,#fff,#f5f8fb)}
 .gwhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .gwhead b{font-family:"Prompt",sans-serif;font-weight:600}
-.gwpick{display:flex;flex-wrap:wrap;gap:8px;padding:12px;margin:8px 0 12px;border-radius:14px;background:#fff;border:1.5px dashed #c7c9ff;animation:fade .2s}
+.gwpick{display:flex;flex-wrap:wrap;gap:8px;padding:12px;margin:8px 0 12px;border-radius:14px;background:#fff;border:1.5px dashed #c9d7e8;animation:fade .2s}
 .gwpick .note{width:100%}
 .gwchip,.gchip{background:#fff;border:1.5px solid #dfe3f0;color:var(--ink);font-weight:500;border-radius:999px;padding:8px 14px;font-size:14px}
 .gwchip:hover{border-color:var(--indigo);background:var(--soft-blue)}
-.gwrow{display:grid;grid-template-columns:34px 1fr 180px auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed #e5e9f2}
+.gwrow{display:grid;grid-template-columns:34px 1fr 180px auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed #d9dee7}
 .gwrow:last-of-type{border-bottom:0}
 .gwic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--soft-blue);font-size:17px}
 .gwlab{font-weight:600}
 .gwrow input[data-w$=":v"]{text-align:right}
 @media (max-width:560px){.gwrow{grid-template-columns:34px 1fr auto}.gwrow input[data-w$=":v"]{grid-column:2/3}}
 .gchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
-.gchip.on{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;border-color:transparent;box-shadow:0 6px 14px -8px rgba(91,91,240,.9)}
+.gchip.on{background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;border-color:transparent;box-shadow:0 6px 14px -8px rgba(31,72,112,.9)}
 .gsec{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff;animation:fade .2s;border-left:4px solid var(--indigo)}
-.gsec.close{border-left-color:var(--teal);background:linear-gradient(160deg,#fff,#f1fbf9)}
+.gsec.close{border-left-color:var(--teal);background:linear-gradient(160deg,#fff,#f2f9f4)}
 .gsec-h{font-family:"Prompt",sans-serif;font-weight:600;margin-bottom:10px}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <div class="logo"><svg viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="32" x2="32" y2="0"><stop stop-color="#3b3fb6"/><stop offset="1" stop-color="#0fb5a6"/></linearGradient></defs><rect x="4" y="18" width="5" height="10" rx="1.5" fill="url(#lg)"/><rect x="11.5" y="12" width="5" height="16" rx="1.5" fill="url(#lg)"/><rect x="19" y="7" width="5" height="21" rx="1.5" fill="url(#lg)"/><path d="M4 13 L13 6 L18 9 L28 3" stroke="#f43f6e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="logo"><svg viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="32" x2="32" y2="0"><stop stop-color="#1f4870"/><stop offset="1" stop-color="#2e8b57"/></linearGradient></defs><rect x="4" y="18" width="5" height="10" rx="1.5" fill="url(#lg)"/><rect x="11.5" y="12" width="5" height="16" rx="1.5" fill="url(#lg)"/><rect x="19" y="7" width="5" height="21" rx="1.5" fill="url(#lg)"/><path d="M4 13 L13 6 L18 9 L28 3" stroke="#b3204a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div><h1>MONEY <span>ARCHITECTURE</span></h1>
     <div class="sub">สรุปกรมธรรม์ · วิเคราะห์ช่องว่างความคุ้มครอง · วางแผนเกษียณ · MR.money architecture</div></div>
   </div>
@@ -714,6 +714,100 @@ const PLANS = [
   wholeLife99("WL9999", "99/99 ตลอดชีพ", "health", N.WL9999, 1000, { type: "toAge", value: 99 }, 80, 50000, "ชำระถึงอายุ 98")
   /* ---------------- ข้าราชการ: ยังไม่มีแบบ ---------------- */
 ];
+const ADD_RATES = {"W9910":{"M":{"50":13676,"51":13801,"52":13926,"53":14049,"54":14171,"55":14293,"56":14411,"57":14528,"58":14643,"59":14759,"60":14874,"61":14985,"62":15101,"63":15226,"64":15364,"65":15515,"66":15690,"67":15895,"68":16140,"69":16388,"70":16664,"71":16958,"72":17279,"73":17629,"74":18007,"75":18414,"76":18850,"77":19316,"78":19814,"79":20344,"80":20928},"F":{"50":13103,"51":13243,"52":13382,"53":13519,"54":13652,"55":13784,"56":13911,"57":14035,"58":14157,"59":14275,"60":14392,"61":14506,"62":14621,"63":14739,"64":14862,"65":14994,"66":15138,"67":15299,"68":15483,"69":15685,"70":15907,"71":16151,"72":16417,"73":16709,"74":17026,"75":17371,"76":17748,"77":18160,"78":18611,"79":19106,"80":19667}},"S9090":{"M":{"50":53,"51":55,"52":57,"53":59,"54":61,"55":63,"56":65,"57":68,"58":71,"59":73,"60":76,"61":79,"62":82,"63":86,"64":89,"65":93,"66":97,"67":101,"68":105,"69":110,"70":115,"71":120,"72":126,"73":132,"74":139,"75":143},"F":{"50":44,"51":45,"52":47,"53":49,"54":51,"55":52,"56":54,"57":56,"58":59,"59":61,"60":63,"61":66,"62":69,"63":72,"64":75,"65":78,"66":81,"67":85,"68":88,"69":92,"70":97,"71":102,"72":107,"73":113,"74":119,"75":124}},"SJ55":{"M":{"1":30.89,"2":31.01,"3":31.19,"4":31.43,"5":31.7,"6":32,"7":32.33,"8":32.7,"9":33.1,"10":33.52,"11":33.99,"12":34.47,"13":34.98,"14":35.51,"15":36.03,"16":36.56,"17":37.08,"18":37.6,"19":38.11,"20":38.61,"21":39.12,"22":39.65,"23":40.21,"24":40.8,"25":41.43,"26":42.13,"27":42.89,"28":43.72,"29":44.63,"30":45.62,"31":46.73,"32":47.96,"33":49.32,"34":50.85,"35":52.53,"36":54.45,"37":56.62,"38":59.09,"39":61.91,"40":65.12,"41":68.89,"42":73.3,"43":78.53,"44":84.79,"45":92.37,"0":30.89},"F":{"1":29.11,"2":29.16,"3":29.26,"4":29.38,"5":29.52,"6":29.68,"7":29.87,"8":30.07,"9":30.29,"10":30.53,"11":30.79,"12":31.06,"13":31.36,"14":31.67,"15":32,"16":32.35,"17":32.72,"18":33.12,"19":33.54,"20":33.97,"21":34.44,"22":34.95,"23":35.5,"24":36.09,"25":36.7,"26":37.39,"27":38.14,"28":38.96,"29":39.85,"30":40.79,"31":41.88,"32":43.07,"33":44.38,"34":45.84,"35":47.42,"36":49.24,"37":51.29,"38":53.61,"39":56.25,"40":59.19,"41":62.7,"42":66.8,"43":71.64,"44":77.45,"45":84.4,"0":29.11}},"SJ60":{"M":{"1":30.62,"2":30.71,"3":30.88,"4":31.09,"5":31.33,"6":31.61,"7":31.91,"8":32.24,"9":32.6,"10":32.99,"11":33.41,"12":33.85,"13":34.31,"14":34.77,"15":35.23,"16":35.69,"17":36.14,"18":36.57,"19":36.99,"20":37.4,"21":37.81,"22":38.22,"23":38.65,"24":39.11,"25":39.58,"26":40.1,"27":40.67,"28":41.28,"29":41.95,"30":42.66,"31":43.45,"32":44.32,"33":45.28,"34":46.33,"35":47.46,"36":48.74,"37":50.16,"38":51.73,"39":53.48,"40":55.4,"41":57.6,"42":60.06,"43":62.84,"44":66,"45":69.55,"46":73.71,"47":78.53,"48":84.21,"49":90.98,"50":99.11,"0":30.62},"F":{"1":28.8,"2":28.84,"3":28.91,"4":29.01,"5":29.12,"6":29.26,"7":29.41,"8":29.58,"9":29.77,"10":29.96,"11":30.18,"12":30.41,"13":30.66,"14":30.92,"15":31.18,"16":31.47,"17":31.78,"18":32.1,"19":32.43,"20":32.77,"21":33.15,"22":33.55,"23":33.97,"24":34.42,"25":34.89,"26":35.41,"27":35.97,"28":36.58,"29":37.24,"30":37.92,"31":38.7,"32":39.54,"33":40.47,"34":41.47,"35":42.53,"36":43.74,"37":45.07,"38":46.54,"39":48.17,"40":49.9,"41":51.92,"42":54.19,"43":56.74,"44":59.63,"45":62.83,"46":66.67,"47":71.14,"48":76.41,"49":82.72,"50":90.21,"0":28.8}},"XS155":{"M":{"0":255,"1":255,"2":255,"3":255,"4":255,"5":255,"6":255,"7":255,"8":255,"9":255,"10":255,"11":255,"12":255,"13":255,"14":255,"15":255,"16":255,"17":255,"18":255,"19":255,"20":255,"21":255,"22":255,"23":255,"24":255,"25":255,"26":255,"27":255,"28":255,"29":255,"30":255,"31":255,"32":255,"33":255,"34":255,"35":255,"36":255,"37":255,"38":255,"39":255,"40":255,"41":255,"42":255,"43":255,"44":255,"45":255,"46":255,"47":255,"48":255,"49":255,"50":255,"51":260,"52":260,"53":260,"54":260,"55":260,"56":260,"57":260,"58":260,"59":260,"60":260,"61":270,"62":270,"63":270,"64":270,"65":270,"66":270,"67":270,"68":270,"69":270,"70":270},"F":{"0":255,"1":255,"2":255,"3":255,"4":255,"5":255,"6":255,"7":255,"8":255,"9":255,"10":255,"11":255,"12":255,"13":255,"14":255,"15":255,"16":255,"17":255,"18":255,"19":255,"20":255,"21":255,"22":255,"23":255,"24":255,"25":255,"26":255,"27":255,"28":255,"29":255,"30":255,"31":255,"32":255,"33":255,"34":255,"35":255,"36":255,"37":255,"38":255,"39":255,"40":255,"41":255,"42":255,"43":255,"44":255,"45":255,"46":255,"47":255,"48":255,"49":255,"50":255,"51":260,"52":260,"53":260,"54":260,"55":260,"56":260,"57":260,"58":260,"59":260,"60":260,"61":270,"62":270,"63":270,"64":270,"65":270,"66":270,"67":270,"68":270,"69":270,"70":270}},"SI156G":{"M":{"0":967,"1":967,"2":967,"3":967,"4":967,"5":967,"6":967,"7":967,"8":967,"9":967,"10":967,"11":967,"12":967,"13":967,"14":967,"15":967,"16":967,"17":967,"18":967,"19":967,"20":967,"21":967,"22":967,"23":967,"24":967,"25":967,"26":967,"27":967,"28":967,"29":967,"30":967,"31":967,"32":967,"33":967,"34":967,"35":967,"36":967,"37":967,"38":967,"39":967,"40":967,"41":967,"42":967,"43":967,"44":967,"45":967,"46":967,"47":967,"48":967,"49":967,"50":967,"51":967,"52":967,"53":967,"54":967,"55":967,"56":967,"57":967,"58":967,"59":967,"60":967,"61":967,"62":967,"63":967,"64":967,"65":967,"66":967,"67":967,"68":967,"69":967,"70":967,"71":996,"72":996,"73":996,"74":996,"75":996,"76":996,"77":996,"78":996,"79":996,"80":996},"F":{"0":967,"1":967,"2":967,"3":967,"4":967,"5":967,"6":967,"7":967,"8":967,"9":967,"10":967,"11":967,"12":967,"13":967,"14":967,"15":967,"16":967,"17":967,"18":967,"19":967,"20":967,"21":967,"22":967,"23":967,"24":967,"25":967,"26":967,"27":967,"28":967,"29":967,"30":967,"31":967,"32":967,"33":967,"34":967,"35":967,"36":967,"37":967,"38":967,"39":967,"40":967,"41":967,"42":967,"43":967,"44":967,"45":967,"46":967,"47":967,"48":967,"49":967,"50":967,"51":967,"52":967,"53":967,"54":967,"55":967,"56":967,"57":967,"58":967,"59":967,"60":967,"61":967,"62":967,"63":967,"64":967,"65":967,"66":967,"67":967,"68":967,"69":967,"70":967,"71":996,"72":996,"73":996,"74":996,"75":996,"76":996,"77":996,"78":996,"79":996,"80":996}},"SI156P":{"M":{"0":968,"1":968,"2":968,"3":968,"4":968,"5":968,"6":968,"7":968,"8":968,"9":968,"10":968,"11":968,"12":968,"13":968,"14":968,"15":968,"16":968,"17":968,"18":968,"19":968,"20":968,"21":968,"22":968,"23":968,"24":968,"25":968,"26":968,"27":968,"28":968,"29":968,"30":968,"31":968,"32":968,"33":968,"34":968,"35":968,"36":968,"37":968,"38":968,"39":968,"40":968,"41":968,"42":968,"43":968,"44":968,"45":968,"46":968,"47":968,"48":968,"49":968,"50":968,"51":968,"52":968,"53":968,"54":968,"55":968,"56":968,"57":968,"58":968,"59":968,"60":968,"61":968,"62":968,"63":968,"64":968,"65":968,"66":968,"67":968,"68":968,"69":968,"70":968,"71":968,"72":968,"73":968,"74":968,"75":968,"76":968,"77":968,"78":968,"79":968,"80":968},"F":{"0":968,"1":968,"2":968,"3":968,"4":968,"5":968,"6":968,"7":968,"8":968,"9":968,"10":968,"11":968,"12":968,"13":968,"14":968,"15":968,"16":968,"17":968,"18":968,"19":968,"20":968,"21":968,"22":968,"23":968,"24":968,"25":968,"26":968,"27":968,"28":968,"29":968,"30":968,"31":968,"32":968,"33":968,"34":968,"35":968,"36":968,"37":968,"38":968,"39":968,"40":968,"41":968,"42":968,"43":968,"44":968,"45":968,"46":968,"47":968,"48":968,"49":968,"50":968,"51":968,"52":968,"53":968,"54":968,"55":968,"56":968,"57":968,"58":968,"59":968,"60":968,"61":968,"62":968,"63":968,"64":968,"65":968,"66":968,"67":968,"68":968,"69":968,"70":968,"71":968,"72":968,"73":968,"74":968,"75":968,"76":968,"77":968,"78":968,"79":968,"80":968}}};
+const ADD_RIDER_RATES = {"DHP":{"M":{"1M-0":{"11":18571,"12":18571,"13":18571,"14":18571,"15":18571,"16":17064,"17":17064,"18":17064,"19":17064,"20":17064,"21":18322,"22":18322,"23":18322,"24":18322,"25":18322,"26":19812,"27":19812,"28":19812,"29":19812,"30":19812,"31":21548,"32":21548,"33":21548,"34":21548,"35":21548,"36":23340,"37":23340,"38":23340,"39":23340,"40":23340,"41":26920,"42":26920,"43":26920,"44":26920,"45":26920,"46":29719,"47":29719,"48":29719,"49":29719,"50":29719,"51":35713,"52":35713,"53":35713,"54":35713,"55":35713,"56":49445,"57":49445,"58":49445,"59":49445,"60":49445,"61":68001,"62":68001,"63":68001,"64":68001,"65":68001,"66":92098,"67":92098,"68":92098,"69":92098,"70":92098,"71":121104,"72":121104,"73":121104,"74":121104,"75":121104,"76":152484,"77":152484,"78":152484,"79":152484,"80":152484,"81":174249,"82":174249,"83":174249,"84":174249,"85":174249,"86":195159,"87":195159,"88":195159,"89":195159,"90":195159,"91":218579,"92":218579,"93":218579,"94":218579,"95":218579,"96":246995,"97":246995,"98":246995,"99":246995},"1M-20000":{"11":11977,"12":11977,"13":11977,"14":11977,"15":11977,"16":11385,"17":11385,"18":11385,"19":11385,"20":11385,"21":12454,"22":12454,"23":12454,"24":12454,"25":12454,"26":13242,"27":13242,"28":13242,"29":13242,"30":13242,"31":14290,"32":14290,"33":14290,"34":14290,"35":14290,"36":14813,"37":14813,"38":14813,"39":14813,"40":14813,"41":15279,"42":15279,"43":15279,"44":15279,"45":15279,"46":16611,"47":16611,"48":16611,"49":16611,"50":16611,"51":21214,"52":21214,"53":21214,"54":21214,"55":21214,"56":32766,"57":32766,"58":32766,"59":32766,"60":32766,"61":44075,"62":44075,"63":44075,"64":44075,"65":44075,"66":62390,"67":62390,"68":62390,"69":62390,"70":62390,"71":87049,"72":87049,"73":87049,"74":87049,"75":87049,"76":100298,"77":100298,"78":100298,"79":100298,"80":100298,"81":118353,"82":118353,"83":118353,"84":118353,"85":118353,"86":132555,"87":132555,"88":132555,"89":132555,"90":132555,"91":148643,"92":148643,"93":148643,"94":148643,"95":148643,"96":167762,"97":167762,"98":167762,"99":167762},"1M-50000":{"11":6188,"12":6188,"13":6188,"14":6188,"15":6188,"16":6701,"17":6701,"18":6701,"19":6701,"20":6701,"21":7732,"22":7732,"23":7732,"24":7732,"25":7732,"26":8916,"27":8916,"28":8916,"29":8916,"30":8916,"31":9343,"32":9343,"33":9343,"34":9343,"35":9343,"36":10630,"37":10630,"38":10630,"39":10630,"40":10630,"41":11457,"42":11457,"43":11457,"44":11457,"45":11457,"46":12908,"47":12908,"48":12908,"49":12908,"50":12908,"51":18166,"52":18166,"53":18166,"54":18166,"55":18166,"56":29288,"57":29288,"58":29288,"59":29288,"60":29288,"61":40893,"62":40893,"63":40893,"64":40893,"65":40893,"66":56594,"67":56594,"68":56594,"69":56594,"70":56594,"71":79448,"72":79448,"73":79448,"74":79448,"75":79448,"76":91962,"77":91962,"78":91962,"79":91962,"80":91962,"81":108516,"82":108516,"83":108516,"84":108516,"85":108516,"86":121540,"87":121540,"88":121540,"89":121540,"90":121540,"91":136123,"92":136123,"93":136123,"94":136123,"95":136123,"96":153819,"97":153819,"98":153819,"99":153819},"5M-0":{"11":20231,"12":20231,"13":20231,"14":20231,"15":20231,"16":18281,"17":18281,"18":18281,"19":18281,"20":18281,"21":19003,"22":19003,"23":19003,"24":19003,"25":19003,"26":19895,"27":19895,"28":19895,"29":19895,"30":19895,"31":22109,"32":22109,"33":22109,"34":22109,"35":22109,"36":23950,"37":23950,"38":23950,"39":23950,"40":23950,"41":27868,"42":27868,"43":27868,"44":27868,"45":27868,"46":30494,"47":30494,"48":30494,"49":30494,"50":30494,"51":37754,"52":37754,"53":37754,"54":37754,"55":37754,"56":52269,"57":52269,"58":52269,"59":52269,"60":52269,"61":73184,"62":73184,"63":73184,"64":73184,"65":73184,"66":99714,"67":99714,"68":99714,"69":99714,"70":99714,"71":134999,"72":134999,"73":134999,"74":134999,"75":134999,"76":169427,"77":169427,"78":169427,"79":169427,"80":169427,"81":193611,"82":193611,"83":193611,"84":193611,"85":193611,"86":216843,"87":216843,"88":216843,"89":216843,"90":216843,"91":242865,"92":242865,"93":242865,"94":242865,"95":242865,"96":274473,"97":274473,"98":274473,"99":274473},"5M-30000":{"11":10115,"12":10115,"13":10115,"14":10115,"15":10115,"16":10074,"17":10074,"18":10074,"19":10074,"20":10074,"21":10789,"22":10789,"23":10789,"24":10789,"25":10789,"26":11891,"27":11891,"28":11891,"29":11891,"30":11891,"31":12432,"32":12432,"33":12432,"34":12432,"35":12432,"36":13705,"37":13705,"38":13705,"39":13705,"40":13705,"41":14754,"42":14754,"43":14754,"44":14754,"45":14754,"46":16341,"47":16341,"48":16341,"49":16341,"50":16341,"51":21528,"52":21528,"53":21528,"54":21528,"55":21528,"56":34462,"57":34462,"58":34462,"59":34462,"60":34462,"61":47332,"62":47332,"63":47332,"64":47332,"65":47332,"66":64798,"67":64798,"68":64798,"69":64798,"70":64798,"71":91616,"72":91616,"73":91616,"74":91616,"75":91616,"76":108107,"77":108107,"78":108107,"79":108107,"80":108107,"81":128727,"82":128727,"83":128727,"84":128727,"85":128727,"86":142874,"87":142874,"88":142874,"89":142874,"90":142874,"91":160020,"92":160020,"93":160020,"94":160020,"95":160020,"96":179992,"97":179992,"98":179992,"99":179992},"5M-50000":{"11":7355,"12":7355,"13":7355,"14":7355,"15":7355,"16":8143,"17":8143,"18":8143,"19":8143,"20":8143,"21":8861,"22":8861,"23":8861,"24":8861,"25":8861,"26":10123,"27":10123,"28":10123,"29":10123,"30":10123,"31":10496,"32":10496,"33":10496,"34":10496,"35":10496,"36":11943,"37":11943,"38":11943,"39":11943,"40":11943,"41":12560,"42":12560,"43":12560,"44":12560,"45":12560,"46":14816,"47":14816,"48":14816,"49":14816,"50":14816,"51":20567,"52":20567,"53":20567,"54":20567,"55":20567,"56":33158,"57":33158,"58":33158,"59":33158,"60":33158,"61":46088,"62":46088,"63":46088,"64":46088,"65":46088,"66":62010,"67":62010,"68":62010,"69":62010,"70":62010,"71":87288,"72":87288,"73":87288,"74":87288,"75":87288,"76":101159,"77":101159,"78":101159,"79":101159,"80":101159,"81":119369,"82":119369,"83":119369,"84":119369,"85":119369,"86":133693,"87":133693,"88":133693,"89":133693,"90":133693,"91":149736,"92":149736,"93":149736,"94":149736,"95":149736,"96":169200,"97":169200,"98":169200,"99":169200},"5M-100000":{"11":2209,"12":2209,"13":2209,"14":2209,"15":2209,"16":3213,"17":3213,"18":3213,"19":3213,"20":3213,"21":3594,"22":3594,"23":3594,"24":3594,"25":3594,"26":3939,"27":3939,"28":3939,"29":3939,"30":3939,"31":4523,"32":4523,"33":4523,"34":4523,"35":4523,"36":5138,"37":5138,"38":5138,"39":5138,"40":5138,"41":5524,"42":5524,"43":5524,"44":5524,"45":5524,"46":6598,"47":6598,"48":6598,"49":6598,"50":6598,"51":10493,"52":10493,"53":10493,"54":10493,"55":10493,"56":22253,"57":22253,"58":22253,"59":22253,"60":22253,"61":32525,"62":32525,"63":32525,"64":32525,"65":32525,"66":47690,"67":47690,"68":47690,"69":47690,"70":47690,"71":72203,"72":72203,"73":72203,"74":72203,"75":72203,"76":85200,"77":85200,"78":85200,"79":85200,"80":85200,"81":100536,"82":100536,"83":100536,"84":100536,"85":100536,"86":112601,"87":112601,"88":112601,"89":112601,"90":112601,"91":126112,"92":126112,"93":126112,"94":126112,"95":126112,"96":142507,"97":142507,"98":142507,"99":142507}},"F":{"1M-0":{"11":19969,"12":19969,"13":19969,"14":19969,"15":19969,"16":17986,"17":17986,"18":17986,"19":17986,"20":17986,"21":19624,"22":19624,"23":19624,"24":19624,"25":19624,"26":20944,"27":20944,"28":20944,"29":20944,"30":20944,"31":22894,"32":22894,"33":22894,"34":22894,"35":22894,"36":24798,"37":24798,"38":24798,"39":24798,"40":24798,"41":28960,"42":28960,"43":28960,"44":28960,"45":28960,"46":31915,"47":31915,"48":31915,"49":31915,"50":31915,"51":38638,"52":38638,"53":38638,"54":38638,"55":38638,"56":52550,"57":52550,"58":52550,"59":52550,"60":52550,"61":72001,"62":72001,"63":72001,"64":72001,"65":72001,"66":97515,"67":97515,"68":97515,"69":97515,"70":97515,"71":128227,"72":128227,"73":128227,"74":128227,"75":128227,"76":159977,"77":159977,"78":159977,"79":159977,"80":159977,"81":200426,"82":200426,"83":200426,"84":200426,"85":200426,"86":222473,"87":222473,"88":222473,"89":222473,"90":222473,"91":248226,"92":248226,"93":248226,"94":248226,"95":248226,"96":280496,"97":280496,"98":280496,"99":280496},"1M-20000":{"11":13730,"12":13730,"13":13730,"14":13730,"15":13730,"16":13014,"17":13014,"18":13014,"19":13014,"20":13014,"21":14010,"22":14010,"23":14010,"24":14010,"25":14010,"26":15755,"27":15755,"28":15755,"29":15755,"30":15755,"31":16611,"32":16611,"33":16611,"34":16611,"35":16611,"36":17216,"37":17216,"38":17216,"39":17216,"40":17216,"41":17757,"42":17757,"43":17757,"44":17757,"45":17757,"46":20043,"47":20043,"48":20043,"49":20043,"50":20043,"51":24884,"52":24884,"53":24884,"54":24884,"55":24884,"56":39529,"57":39529,"58":39529,"59":39529,"60":39529,"61":52355,"62":52355,"63":52355,"64":52355,"65":52355,"66":71167,"67":71167,"68":71167,"69":71167,"70":71167,"71":95190,"72":95190,"73":95190,"74":95190,"75":95190,"76":110187,"77":110187,"78":110187,"79":110187,"80":110187,"81":134616,"82":134616,"83":134616,"84":134616,"85":134616,"86":146177,"87":146177,"88":146177,"89":146177,"90":146177,"91":163097,"92":163097,"93":163097,"94":163097,"95":163097,"96":184299,"97":184299,"98":184299,"99":184299},"1M-50000":{"11":6824,"12":6824,"13":6824,"14":6824,"15":6824,"16":6906,"17":6906,"18":6906,"19":6906,"20":6906,"21":7971,"22":7971,"23":7971,"24":7971,"25":7971,"26":9211,"27":9211,"28":9211,"29":9211,"30":9211,"31":9629,"32":9629,"33":9629,"34":9629,"35":9629,"36":10954,"37":10954,"38":10954,"39":10954,"40":10954,"41":11804,"42":11804,"43":11804,"44":11804,"45":11804,"46":15076,"47":15076,"48":15076,"49":15076,"50":15076,"51":18720,"52":18720,"53":18720,"54":18720,"55":18720,"56":31042,"57":31042,"58":31042,"59":31042,"60":31042,"61":44149,"62":44149,"63":44149,"64":44149,"65":44149,"66":59169,"67":59169,"68":59169,"69":59169,"70":59169,"71":82233,"72":82233,"73":82233,"74":82233,"75":82233,"76":98813,"77":98813,"78":98813,"79":98813,"80":98813,"81":119615,"82":119615,"83":119615,"84":119615,"85":119615,"86":129887,"87":129887,"88":129887,"89":129887,"90":129887,"91":144922,"92":144922,"93":144922,"94":144922,"95":144922,"96":163763,"97":163763,"98":163763,"99":163763},"5M-0":{"11":21937,"12":21937,"13":21937,"14":21937,"15":21937,"16":19269,"17":19269,"18":19269,"19":19269,"20":19269,"21":20351,"22":20351,"23":20351,"24":20351,"25":20351,"26":21909,"27":21909,"28":21909,"29":21909,"30":21909,"31":23492,"32":23492,"33":23492,"34":23492,"35":23492,"36":25445,"37":25445,"38":25445,"39":25445,"40":25445,"41":29981,"42":29981,"43":29981,"44":29981,"45":29981,"46":32748,"47":32748,"48":32748,"49":32748,"50":32748,"51":40847,"52":40847,"53":40847,"54":40847,"55":40847,"56":55537,"57":55537,"58":55537,"59":55537,"60":55537,"61":77488,"62":77488,"63":77488,"64":77488,"65":77488,"66":105581,"67":105581,"68":105581,"69":105581,"70":105581,"71":142940,"72":142940,"73":142940,"74":142940,"75":142940,"76":177752,"77":177752,"78":177752,"79":177752,"80":177752,"81":214586,"82":214586,"83":214586,"84":214586,"85":214586,"86":238191,"87":238191,"88":238191,"89":238191,"90":238191,"91":275807,"92":275807,"93":275807,"94":275807,"95":275807,"96":311662,"97":311662,"98":311662,"99":311662},"5M-30000":{"11":11534,"12":11534,"13":11534,"14":11534,"15":11534,"16":11441,"17":11441,"18":11441,"19":11441,"20":11441,"21":11934,"22":11934,"23":11934,"24":11934,"25":11934,"26":13263,"27":13263,"28":13263,"29":13263,"30":13263,"31":13633,"32":13633,"33":13633,"34":13633,"35":13633,"36":14916,"37":14916,"38":14916,"39":14916,"40":14916,"41":16478,"42":16478,"43":16478,"44":16478,"45":16478,"46":18949,"47":18949,"48":18949,"49":18949,"50":18949,"51":23382,"52":23382,"53":23382,"54":23382,"55":23382,"56":36507,"57":36507,"58":36507,"59":36507,"60":36507,"61":51470,"62":51470,"63":51470,"64":51470,"65":51470,"66":68742,"67":68742,"68":68742,"69":68742,"70":68742,"71":96190,"72":96190,"73":96190,"74":96190,"75":96190,"76":116447,"77":116447,"78":116447,"79":116447,"80":116447,"81":137083,"82":137083,"83":137083,"84":137083,"85":137083,"86":146266,"87":146266,"88":146266,"89":146266,"90":146266,"91":167867,"92":167867,"93":167867,"94":167867,"95":167867,"96":189688,"97":189688,"98":189688,"99":189688},"5M-50000":{"11":7580,"12":7580,"13":7580,"14":7580,"15":7580,"16":8392,"17":8392,"18":8392,"19":8392,"20":8392,"21":9133,"22":9133,"23":9133,"24":9133,"25":9133,"26":10435,"27":10435,"28":10435,"29":10435,"30":10435,"31":10816,"32":10816,"33":10816,"34":10816,"35":10816,"36":12308,"37":12308,"38":12308,"39":12308,"40":12308,"41":12943,"42":12943,"43":12943,"44":12943,"45":12943,"46":15662,"47":15662,"48":15662,"49":15662,"50":15662,"51":21196,"52":21196,"53":21196,"54":21196,"55":21196,"56":35510,"57":35510,"58":35510,"59":35510,"60":35510,"61":49757,"62":49757,"63":49757,"64":49757,"65":49757,"66":64831,"67":64831,"68":64831,"69":64831,"70":64831,"71":90348,"72":90348,"73":90348,"74":90348,"75":90348,"76":108695,"77":108695,"78":108695,"79":108695,"80":108695,"81":126785,"82":126785,"83":126785,"84":126785,"85":126785,"86":137673,"87":137673,"88":137673,"89":137673,"90":137673,"91":159415,"92":159415,"93":159415,"94":159415,"95":159415,"96":180139,"97":180139,"98":180139,"99":180139},"5M-100000":{"11":2288,"12":2288,"13":2288,"14":2288,"15":2288,"16":3325,"17":3325,"18":3325,"19":3325,"20":3325,"21":3655,"22":3655,"23":3655,"24":3655,"25":3655,"26":4006,"27":4006,"28":4006,"29":4006,"30":4006,"31":4684,"32":4684,"33":4684,"34":4684,"35":4684,"36":5321,"37":5321,"38":5321,"39":5321,"40":5321,"41":5721,"42":5721,"43":5721,"44":5721,"45":5721,"46":6832,"47":6832,"48":6832,"49":6832,"50":6832,"51":10866,"52":10866,"53":10866,"54":10866,"55":10866,"56":23044,"57":23044,"58":23044,"59":23044,"60":23044,"61":33682,"62":33682,"63":33682,"64":33682,"65":33682,"66":49397,"67":49397,"68":49397,"69":49397,"70":49397,"71":74775,"72":74775,"73":74775,"74":74775,"75":74775,"76":88233,"77":88233,"78":88233,"79":88233,"80":88233,"81":103871,"82":103871,"83":103871,"84":103871,"85":103871,"86":112972,"87":112972,"88":112972,"89":112972,"90":112972,"91":130603,"92":130603,"93":130603,"94":130603,"95":130603,"96":147582,"97":147582,"98":147582,"99":147582}}}};
+
+/* ===== แบบที่เพิ่ม (ธ.ค. 2569) · อัตราเบี้ยและเงื่อนไขจากไฟล์ ตารางคำนวณเบี้ยประกัน_IRR_ตรวจแล้ว.xlsx ===== */
+CATEGORIES.splice(4, 0, { id: "elderly", name: "ผู้สูงอายุ", color: "#16324f" });
+const ADD_SRC = "อัตราเบี้ย: ไฟล์ ตารางคำนวณเบี้ยประกัน_IRR_ตรวจแล้ว.xlsx";
+function sukjai(id, payTo, entryMax, minSA) {
+  return {
+    id, name: `คุ้มครองสุขใจ ${payTo} ปี`, category: "savings", status: "ready",
+    rateUnit: 1000, rates: ADD_RATES[id],
+    payPeriod: { type: "toAge", value: payTo }, coverPeriod: { type: "toAge", value: 90 },
+    entryAge: { min: 0, max: entryMax }, minSA,
+    deathBenefit: [{ fromAge: 0, toAge: 90, pctSA: 100 }],
+    benefits: [
+      { fromEnd: 5, fromAge: 0, toAge: 89, when: c => c.t % 5 === 0, pctSA: 10, label: "เงินคืนทุก 5 ปี" },
+      { fromAge: 90, toAge: 90, pctSA: 100, label: "เงินครบกำหนดอายุ 90" }
+    ],
+    note: `ชำระเบี้ยถึงอายุ ${payTo} · คุ้มครองถึงอายุ 90 · เงินคืน 10% ของทุนทุกสิ้นปีกรมธรรม์ที่ 5, 10, 15, … ก่อนครบอายุ 90 · ครบกำหนด 100% · ` +
+          `คุ้มครองชีวิต 100% ของทุน · อายุ 1 เดือน–1 ปี ใช้อัตราอายุ 1 ปี · ${ADD_SRC}`,
+    tax: { type: "life", cap: 100000 }
+  };
+}
+function smartIndex(id, name, cashPct, pr) {
+  const total = cashPct * 7;
+  return {
+    id, name, category: "savings", status: "ready",
+    rateUnit: 1000, rates: ADD_RATES[id],
+    payPeriod: { type: "years", value: 6 }, coverPeriod: { type: "years", value: 15 },
+    entryAge: { min: 0, max: 80 }, minSA: null,
+    deathBenefit: [1, 2, 3, 4, 5].map(y => ({ fromYear: y, toYear: y, pctSA: y * 100, premiumMultiple: 1.01 }))
+      .concat([{ fromYear: 6, toYear: 15, pctSA: 600, premiumMultiple: 1.01 }]),
+    benefits: [
+      { fromEnd: 2, toEnd: 14, when: c => c.t % 2 === 0, pctSA: cashPct, label: "เงินคืนทุก 2 ปี" },
+      { fromEnd: 15, toEnd: 15, pctSA: 600, premiumMultiple: 1.01, label: "เงินครบกำหนดสัญญา" }
+    ],
+    indexLinked: { pr, base: 6, years: 179 / 12 },
+    deathSummary: [
+      ["ปีกรมธรรม์ที่ 1–5", "100% เพิ่มปีละ 100% ถึง 500% ของทุน"],
+      ["ปีกรมธรรม์ที่ 6–15", "600% ของทุน"],
+      ["ขั้นต่ำ", "101% ของเบี้ยที่ชำระแล้ว หรือมูลค่าเวนคืน แล้วแต่จำนวนใดมากกว่า"]
+    ],
+    note: `ชำระ 6 ปี คุ้มครอง 15 ปี · เงินคืน ${cashPct}% ของทุนทุกสิ้นปีที่ 2, 4, … 14 (รวม ${total}%) · ครบกำหนด 600% ของทุน หรือ 101% ของเบี้ย แล้วแต่จำนวนใดมากกว่า · ` +
+          `บวกผลตอบแทนตามดัชนีอ้างอิง PR ${pr * 100}% (ไม่การันตี เลือกสมมติฐานได้ที่การ์ดแบบประกัน) · สูตรผลตอบแทนดัชนีย้อนคำนวณจากตัวอย่างในเอกสาร ไม่ใช่สูตรทางการของบริษัท · ${ADD_SRC}`,
+    tax: { type: "life", cap: 100000 }
+  };
+}
+PLANS.push(
+  {
+    id: "ELD9910", name: "เมืองไทย วัยเก๋า คุ้มได้ใจ 99/10", category: "elderly", status: "ready",
+    rateUnit: 100000, rates: ADD_RATES.W9910, saOptions: [100000, 200000],
+    payPeriod: { type: "years", value: 10 }, coverPeriod: { type: "toAge", value: 99 },
+    entryAge: { min: 50, max: 80 }, minSA: 100000,
+    deathBenefit: [
+      { fromYear: 1, toYear: 2, premiumMultiple: 1.01 },
+      { fromYear: 3, toYear: 99, pctSA: 100 }
+    ],
+    benefits: [{ fromAge: 99, toAge: 99, pctSA: 100, label: "เงินครบกำหนดอายุ 99" }],
+    deathSummary: [
+      ["ปีกรมธรรม์ที่ 1–2", "101% ของเบี้ยที่ชำระแล้ว"],
+      ["ปีกรมธรรม์ที่ 3 ถึงครบอายุ 99", "100% ของทุน"]
+    ],
+    note: `แผน 1 ทุน 100,000 / แผน 2 ทุน 200,000 (เลือกได้ 2 ทุนนี้เท่านั้น) · ชำระ 10 ปี คุ้มครองถึงอายุ 99 · ไม่มีเงินคืนระหว่างสัญญา · ` +
+          `ในไฟล์ Excel ใช้ชื่อ เมืองไทย สบายใจ 99/10 (เพื่อผู้สูงอายุ) · ${ADD_SRC}`,
+    tax: { type: "life", cap: 100000 }
+  },
+  {
+    id: "ELD9090", name: "เมืองไทย สบายใจ 90/90", category: "elderly", status: "ready",
+    rateUnit: 1000, rates: ADD_RATES.S9090,
+    payPeriod: { type: "toAge", value: 90 }, coverPeriod: { type: "toAge", value: 90 },
+    entryAge: { min: 50, max: 75 }, minSA: null,
+    deathBenefit: [{ fromAge: 0, toAge: 90, pctSA: 100 }],
+    benefits: [{ fromAge: 90, toAge: 90, pctSA: 100, label: "เงินครบกำหนดอายุ 90" }],
+    note: `ชำระเบี้ยถึงอายุ 90 · คุ้มครองชีวิต 100% ของทุน · ครบกำหนดอายุ 90 รับ 100% · ไม่มีเงินคืนระหว่างสัญญา · ⚠ ทุนขั้นต่ำยังไม่มีในไฟล์ · ${ADD_SRC}`,
+    tax: { type: "life", cap: 100000 }
+  },
+  sukjai("SJ55", 55, 45, 300000),
+  sukjai("SJ60", 60, 50, null),
+  {
+    id: "XS155", name: "เมืองไทย เอ็กซ์ตร้า เซฟวิ่ง 15/5", category: "savings", status: "ready",
+    rateUnit: 1000, rates: ADD_RATES.XS155,
+    payPeriod: { type: "years", value: 5 }, coverPeriod: { type: "years", value: 15 },
+    entryAge: { min: 0, max: 70 }, minSA: 150000,
+    deathBenefit: [{ fromYear: 1, toYear: 15, pctSA: 130, premiumMultiple: 1.01 }],
+    benefits: [
+      { fromEnd: 1, toEnd: 14, pctSA: 1, label: "เงินคืนปีละ" },
+      { fromEnd: 15, toEnd: 15, pctSA: 130, premiumMultiple: 1.01, label: "เงินครบกำหนดสัญญา" }
+    ],
+    note: `ชำระ 5 ปี คุ้มครอง 15 ปี · เงินคืน 1% ของทุนทุกสิ้นปีที่ 1–14 · ครบกำหนดและคุ้มครองชีวิต 130% ของทุน หรือ 101% ของเบี้ย แล้วแต่จำนวนใดมากกว่า · ` +
+          `อัตราต่อทุน 1,000: อายุ 0–50 = 255 · 51–60 = 260 · 61–70 = 270 ชาย-หญิงเท่ากัน · ${ADD_SRC}`,
+    tax: { type: "life", cap: 100000 }
+  },
+  smartIndex("SI156G", "เมืองไทย สมาร์ท อินเด็กซ์ 15/6 (615 Global)", 5, 0.5),
+  smartIndex("SI156P", "เมืองไทย สมาร์ท อินเด็กซ์ 15/6 โปร (615 Pro Global)", 2.5, 1)
+);
 
 const fmt = (n, d = 0) => (isFinite(n) ? n : 0).toLocaleString("th-TH", { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = n => (n == null || !isFinite(n)) ? "-" : (n * 100).toFixed(2) + "%";
@@ -770,6 +864,7 @@ function runSchedule(plan, sa, gender, issueAge, taxRatePct, opts = {}) {
   if (issueAge < plan.entryAge.min || issueAge > plan.entryAge.max)
     errors.push(`อายุรับประกันของแบบนี้ ${plan.entryAge.min}–${plan.entryAge.max} ปี (ลูกค้าอายุ ${issueAge} ปี)`);
   if (plan.minSA && sa < plan.minSA) errors.push(`ทุนขั้นต่ำ ${fmt(plan.minSA)} บาท`);
+  if (plan.saOptions && !plan.saOptions.includes(sa)) errors.push(`ทุนของแบบนี้ต้องเป็น ${plan.saOptions.map(x => fmt(x)).join(" หรือ ")} บาท`);
   const rate = lookupRate(plan, sa, gender, issueAge);
   if (rate == null) errors.push(`ไม่มีอัตราเบี้ยสำหรับอายุ ${issueAge} ปี เพศ${gender === "M" ? "ชาย" : "หญิง"}`);
   if (errors.length) return { errors };
@@ -796,6 +891,10 @@ function runSchedule(plan, sa, gender, issueAge, taxRatePct, opts = {}) {
     for (const b of plan.benefits || []) if (inRange(b, year, age, ctx)) {
       const f = monthly && b.annuity ? MONTHLY_FACTOR : 1;
       benefit += Math.max(sa * b.pctSA / 100 * f, paid * (b.premiumMultiple || 0)); labels.push(b.label);
+    }
+    if (plan.indexLinked && opts.indexRate != null && opts.indexRate !== "" && t === endAge - issueAge) {
+      const ix = plan.indexLinked, v = Math.round(ix.pr * ix.base * sa * Math.max(0, Math.pow(1 + Number(opts.indexRate), ix.years) - 1) * 100) / 100;
+      if (v > 0) { benefit += v; labels.push("ผลตอบแทนตามดัชนี (ไม่การันตี)"); }
     }
     received += benefit;
 
@@ -877,7 +976,25 @@ const RIDER_DEFS = {
   DIAB:     { name: "คุ้มครองโรคเบาหวาน", entry: [18, 70], max: 70, per1000: true,
               note: "อัตราต่อทุน 1,000 บาท · กลุ่มอาชีพ 1 และ 2 · อายุ 18–70 ปี · อายุ 61–70 ถ้าซื้อพร้อมสัญญาเพิ่มเติมคุ้มครองโรคมะเร็ง หรือ เพียว แคนเซอร์ เป็นเบี้ยต่ออายุเท่านั้น · อายุ 65–70 ถ้าซื้อพร้อม แฮปปี้ ลีฟวิ่ง เป็นเบี้ยต่ออายุเท่านั้น" }
 };
-function genPlanLabel(r) { const d = RIDER_DEFS[r.type]; if (d.per1000) return "ทุน " + fmt(r.sa); return (d.plans.find(p => p[0] === r.plan) || [, r.plan])[1]; }
+/* ===== สัญญาเพิ่มเติมที่เพิ่ม (ธ.ค. 2569) ===== */
+Object.assign(RIDER_RATES, ADD_RIDER_RATES);
+const ACC_RATE = { A: [2.5, 3.25, 4.25], B: [4.75, 6.5, 9], C: [5.25, 7, 9.5] };   // ต่อทุน 1,000 ต่อปี ตามแบบ × กลุ่มอาชีพ 1–3
+function accRate(plan) { const t = ACC_RATE[String(plan)[0]]; return t ? t[+String(plan)[1] - 1] ?? null : null; }
+const DHP_EST = "⚠ ไฟล์ dhealth มีตัวเลข 2 ช่วงที่หลักหายไป ใส่ค่าประมาณไว้: หญิงอายุ 56–60 แผน 1 ล้าน D0 (ไฟล์เขียน 5,255 ใช้ 52,550) และชายอายุ 66–70 แผน 5 ล้าน D100,000 (ไฟล์เขียน 4,769 ใช้ 47,690) รอยืนยันกับตารางบริษัท";
+RIDER_DEFS.DHP = {
+  name: "ดี เฮลท์ พลัส", entry: [11, 90], max: 99,
+  plans: [["1M-0", "วงเงิน 1 ล้าน · ไม่มีส่วนแรก (D0)"], ["1M-20000", "วงเงิน 1 ล้าน · ส่วนแรก 20,000"], ["1M-50000", "วงเงิน 1 ล้าน · ส่วนแรก 50,000"],
+          ["5M-0", "วงเงิน 5 ล้าน · ไม่มีส่วนแรก (D0)"], ["5M-30000", "วงเงิน 5 ล้าน · ส่วนแรก 30,000"], ["5M-50000", "วงเงิน 5 ล้าน · ส่วนแรก 50,000"], ["5M-100000", "วงเงิน 5 ล้าน · ส่วนแรก 100,000"]],
+  note: "เบี้ยรายปีตามอายุและเพศ (ช่วงละ 5 ปี) จากไฟล์ dhealth_1มีค67 · ตารางมีอายุ 11–99 ปี · ⚠ อายุรับประกันสูงสุด 90 ปีเป็นค่าตั้งต้น รอยืนยัน · " + DHP_EST
+};
+RIDER_DEFS.ACC = {
+  name: "อุบัติเหตุ แบบ ก / ข / ค", entry: [0, 60], max: 65, per1000: true, accRate: true, minSA: 100000,
+  plans: ["A", "B", "C"].flatMap(t => [1, 2, 3].map(o => [t + o, `แบบ ${{ A: "ก", B: "ข", C: "ค" }[t]} · อาชีพชั้น ${o}`])),
+  note: "อัตราต่อทุน 1,000 ต่อปี คงที่ทุกอายุ ชาย-หญิงเท่ากัน · สมัครอายุ 1 เดือน–60 ปี คุ้มครองถึงอายุ 65 · ทุนขั้นต่ำ 100,000 · " +
+        "แบบ ก: เสียชีวิต/สูญเสียอวัยวะ · แบบ ข: ก + ทุพพลภาพ · แบบ ค: ข + ค่ารักษาผู้ป่วยใน · อุบัติเหตุสาธารณะจ่าย 2 เท่า · ไม่มีระยะเวลารอคอย · " +
+        "อัตรา (อาชีพ 1/2/3): ก 2.50/3.25/4.25 · ข 4.75/6.50/9.00 · ค 5.25/7.00/9.50 · ที่มา: เอกสารสัญญาเพิ่มเติมอุบัติเหตุ กขค. 29.08.62"
+};
+function genPlanLabel(r) { const d = RIDER_DEFS[r.type]; if (d.per1000) return (d.plans ? (d.plans.find(p => p[0] === r.plan) || [, ""])[1] + " · " : "") + "ทุน " + fmt(r.sa); return (d.plans.find(p => p[0] === r.plan) || [, r.plan])[1]; }
 function paPlan(no) { return PA_PLANS.find(p => p.no === no); }
 function riderMaxAge(r) { return RIDER_DEFS[r.type] ? RIDER_DEFS[r.type].max : r.type === "PA" ? paPlan(r.plan).max : DCARE_RENEW_MAX; }
 function riderName(r) {
@@ -892,6 +1009,7 @@ function riderShort(r) {
 }
 function riderRate(r, gender, age) {
   if (RIDER_DEFS[r.type] && RIDER_DEFS[r.type].per1000) {
+    if (RIDER_DEFS[r.type].accRate) return accRate(r.plan);
     const t = RIDER_RATES[r.type] && RIDER_RATES[r.type][gender], v = t && t[age];
     return typeof v === "number" ? v : null;
   }
@@ -1279,7 +1397,7 @@ function riderBoxHTML(i){
   if(rd.t){ const d=CALC.RIDER_DEFS[rd.t];
     if(rd.t==="PA") sub=`<div><label>แผน</label><select data-rd="${i}:plan">${CALC.PA_PLANS.map(x=>`<option value="${x.no}"${String(rd.plan)===String(x.no)?" selected":""}>แผน ${x.no} (${fmt(x.sa)})</option>`).join("")}</select></div>`;
     else if(d&&!d.per1000) sub=`<div><label>แผน</label><select data-rd="${i}:plan">${d.plans.map(([v,l])=>`<option value="${esc(v)}"${String(rd.plan)===String(v)?" selected":""}>${esc(l)}</option>`).join("")}</select></div>`;
-    else sub=`<div><label>ทุน</label><input inputmode="decimal" data-rd="${i}:sa" value="${esc(rd.sa)}"></div>`; }
+    else sub=(d&&d.plans?`<div><label>แผน</label><select data-rd="${i}:plan">${d.plans.map(([v,l])=>`<option value="${esc(v)}"${String(rd.plan)===String(v)?" selected":""}>${esc(l)}</option>`).join("")}</select></div>`:"")+`<div><label>ทุน</label><input inputmode="decimal" data-rd="${i}:sa" value="${esc(rd.sa)}"></div>`; }
   const list=(p.riders||[]).map((r,j)=>{const a=age()||num(p.startAge),v=CALC.riderPremium(r,gen(),a);
     const lab=CALC.RIDER_DEFS[r.type]?`${CALC.RIDER_DEFS[r.type].name} · ${CALC.genPlanLabel(r)}`:CALC.riderName(r)+(r.type==="DCARE"?` · ทุน ${fmt(r.sa)}`:"");
     const ex=[a+5,a+10,a+20].filter(x=>x<=CALC.riderMaxAge(r)).map(x=>`อายุ ${x} ≈ ${fmt(CALC.riderPremium(r,gen(),x)||0)}`).join(" · ");
@@ -1293,7 +1411,7 @@ function addRider(i){
   const p=S.policies[i], rd=p._rd||{}; let r;
   if(rd.t.startsWith("DCARE:")){const [,g,l]=rd.t.split(":");r={type:"DCARE",group:g,level:l,sa:num(rd.sa)};}
   else if(rd.t==="PA") r={type:"PA",plan:Number(rd.plan||1)};
-  else {const d=CALC.RIDER_DEFS[rd.t]; r=d.per1000?{type:rd.t,sa:num(rd.sa)}:{type:rd.t,plan:String(rd.plan||d.plans[0][0])};}
+  else {const d=CALC.RIDER_DEFS[rd.t]; r=d.per1000?(d.plans?{type:rd.t,plan:String(rd.plan||d.plans[0][0]),sa:num(rd.sa)}:{type:rd.t,sa:num(rd.sa)}):{type:rd.t,plan:String(rd.plan||d.plans[0][0])};}
   if((r.type==="DCARE"||CALC.RIDER_DEFS[r.type]?.per1000)&&!r.sa){alert("กรอกทุนก่อน");return;}
   if(CALC.riderPremium(r,gen(),age()||num(p.startAge))==null){alert("ไม่มีอัตราเบี้ยสำหรับอายุ/เพศนี้");return;}
   (p.riders=p.riders||[]).push(r); p._rd={t:"",plan:"",sa:""}; renderPolicies(); recalc();
@@ -1377,7 +1495,7 @@ function goTab(id){const b=document.querySelector(`nav.tabs button[data-t="${id}
 const activePols=()=>S.policies.filter(p=>p.status!=="ขาดอายุ");
 function covers(p,a){const s=num(p.startAge)||0,t=num(p.coverTo)||999;return a>=s&&a<=t;}
 /* ---- เชื่อมแบบประกันจากเครื่องคำนวณเบี้ย (บำนาญขั้นบันได / ดี แคร์ และสัญญาเพิ่มเติมที่เบี้ยขึ้นตามอายุ) ---- */
-const CAT_TYPE={savings:"endow",civil:"endow",retirement:"annuity",legacy:"life",health:"life"};
+const CAT_TYPE={savings:"endow",civil:"endow",retirement:"annuity",legacy:"life",health:"life",elderly:"life"};
 const _sc={};
 const gen=()=>S.client.gender==="F"?"F":"M";
 function polSched(p){
@@ -1500,7 +1618,7 @@ function taxCalc(){
 
 /* ---------------- แสดงผล ---------------- */
 function setCalc(id,txt){const e=document.getElementById("c-"+id);if(e)e.textContent=txt;}
-function bar(have,need){const p=need>0?Math.min(100,have/need*100):100;const col=p>=100?"#10a36b":p>=50?"#f59e0b":"#f43f6e";return {p,col};}
+function bar(have,need){const p=need>0?Math.min(100,have/need*100):100;const col=p>=100?"#1f7a4d":p>=50?"#d68a00":"#b3204a";return {p,col};}
 function recalc(){
   syncWelfare();
   ensureAge();
@@ -1601,19 +1719,19 @@ function chart(d,ra){
   const mx=Math.max(1,...d.map(x=>x.cov)), mc=Math.max(1,...d.map(x=>Math.max(x.cash,x.prem)));
   const y=(v)=>H-pb-(v/mx)*(H-pb-pt), y2=(v)=>H-pb-(v/mc)*(H-pb-pt);
   let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><defs>
-    <linearGradient id="gCov" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d6af5"/><stop offset="1" stop-color="#a5b4fc" stop-opacity=".55"/></linearGradient>
-    <linearGradient id="gRet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f43f6e"/><stop offset="1" stop-color="#fb7c5a" stop-opacity=".6"/></linearGradient>
-    <linearGradient id="gCash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0fb5a6" stop-opacity=".35"/><stop offset="1" stop-color="#0fb5a6" stop-opacity="0"/></linearGradient></defs>`;
-  for(let i=0;i<=4;i++){const v=mx*i/4;s+=`<line x1="${pl}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="#e8ebf4" stroke-dasharray="${i?"3 4":""}"/><text x="${pl-8}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#64748b">${fmt(v/1e6,1)}ล.</text>`;}
+    <linearGradient id="gCov" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d5a80"/><stop offset="1" stop-color="#a9c0dc" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="gRet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3204a"/><stop offset="1" stop-color="#d6157f" stop-opacity=".6"/></linearGradient>
+    <linearGradient id="gCash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e8b57" stop-opacity=".35"/><stop offset="1" stop-color="#2e8b57" stop-opacity="0"/></linearGradient></defs>`;
+  for(let i=0;i<=4;i++){const v=mx*i/4;s+=`<line x1="${pl}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="#e8ebf4" stroke-dasharray="${i?"3 4":""}"/><text x="${pl-8}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#5f6b7d">${fmt(v/1e6,1)}ล.</text>`;}
   d.forEach((x,i)=>{s+=`<rect x="${pl+i*w+1.5}" y="${y(x.cov)}" width="${Math.max(1,w-3)}" height="${H-pb-y(x.cov)}" rx="${Math.min(4,w/4)}" fill="url(#${x.a===ra?"gRet":"gCov"})"/>`;
-    if(i%5===0)s+=`<text x="${pl+i*w+w/2}" y="${H-10}" font-size="11" text-anchor="middle" fill="#64748b">${x.a}</text>`;});
+    if(i%5===0)s+=`<text x="${pl+i*w+w/2}" y="${H-10}" font-size="11" text-anchor="middle" fill="#5f6b7d">${x.a}</text>`;});
   const pts=k=>d.map((x,i)=>`${pl+i*w+w/2},${y2(x[k])}`).join(" ");
   s+=`<polygon fill="url(#gCash)" points="${pl+w/2},${H-pb} ${pts("cash")} ${pl+(d.length-1)*w+w/2},${H-pb}"/>`;
   const line=(k,c,dash)=>`<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" ${dash?'stroke-dasharray="6 5"':""} points="${pts(k)}"/>`;
-  s+=line("cash","#0fb5a6")+line("prem","#f59e0b",1);
+  s+=line("cash","#2e8b57")+line("prem","#d68a00",1);
   s+=`<g font-size="12" fill="#334155"><rect x="${pl+10}" y="6" width="14" height="10" rx="3" fill="url(#gCov)"/><text x="${pl+30}" y="15">ทุนคุ้มครองชีวิต (แกนซ้าย)</text>
-    <line x1="${pl+225}" x2="${pl+247}" y1="11" y2="11" stroke="#0fb5a6" stroke-width="3" stroke-linecap="round"/><text x="${pl+252}" y="15">เงินคืน/บำนาญต่อปี</text>
-    <line x1="${pl+395}" x2="${pl+417}" y1="11" y2="11" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 5"/><text x="${pl+422}" y="15">เบี้ยต่อปี</text>
+    <line x1="${pl+225}" x2="${pl+247}" y1="11" y2="11" stroke="#2e8b57" stroke-width="3" stroke-linecap="round"/><text x="${pl+252}" y="15">เงินคืน/บำนาญต่อปี</text>
+    <line x1="${pl+395}" x2="${pl+417}" y1="11" y2="11" stroke="#d68a00" stroke-width="3" stroke-dasharray="6 5"/><text x="${pl+422}" y="15">เบี้ยต่อปี</text>
     <rect x="${pl+500}" y="6" width="14" height="10" rx="3" fill="url(#gRet)"/><text x="${pl+520}" y="15">อายุเกษียณ</text></g></svg>`;
   return s;
 }
@@ -1622,12 +1740,12 @@ function chart2(rows,ra){
   const mx=Math.max(1,...d.map(x=>Math.max(x.tin,x.tout)));
   const y=(v)=>H-pb-(v/mx)*(H-pb-pt);
   let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><defs>
-    <linearGradient id="gIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0fb5a6"/><stop offset="1" stop-color="#14c97a" stop-opacity=".55"/></linearGradient>
-    <linearGradient id="gOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f43f6e"/><stop offset="1" stop-color="#fb7c5a" stop-opacity=".55"/></linearGradient></defs>`;
-  for(let i=0;i<=4;i++){const v=mx*i/4;s+=`<line x1="${pl}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="#e8ebf4" stroke-dasharray="${i?"3 4":""}"/><text x="${pl-8}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#64748b">${fmt(v/1000)}k</text>`;}
+    <linearGradient id="gIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e8b57"/><stop offset="1" stop-color="#2e8b57" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="gOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3204a"/><stop offset="1" stop-color="#d6157f" stop-opacity=".55"/></linearGradient></defs>`;
+  for(let i=0;i<=4;i++){const v=mx*i/4;s+=`<line x1="${pl}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="#e8ebf4" stroke-dasharray="${i?"3 4":""}"/><text x="${pl-8}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#5f6b7d">${fmt(v/1000)}k</text>`;}
   const rr=Math.min(3,w/6);
   d.forEach((x,i)=>{s+=`<rect x="${pl+i*w+2}" y="${y(x.tin)}" width="${Math.max(1,w/2-2)}" height="${H-pb-y(x.tin)}" rx="${rr}" fill="url(#gIn)"/><rect x="${pl+i*w+w/2}" y="${y(x.tout)}" width="${Math.max(1,w/2-2)}" height="${H-pb-y(x.tout)}" rx="${rr}" fill="url(#gOut)"/>`;
-    if(i%5===0)s+=`<text x="${pl+i*w+w/2}" y="${H-10}" font-size="11" text-anchor="middle" fill="#64748b">${x.a}</text>`;});
+    if(i%5===0)s+=`<text x="${pl+i*w+w/2}" y="${H-10}" font-size="11" text-anchor="middle" fill="#5f6b7d">${x.a}</text>`;});
   s+=`<g font-size="12" fill="#334155"><rect x="${pl+10}" y="6" width="14" height="10" rx="3" fill="url(#gIn)"/><text x="${pl+30}" y="15">รายรับต่อปี</text><rect x="${pl+125}" y="6" width="14" height="10" rx="3" fill="url(#gOut)"/><text x="${pl+145}" y="15">รายจ่ายต่อปี (รวมเบี้ย)</text></g></svg>`;
   return s;
 }
@@ -1678,8 +1796,39 @@ function loadSample(){
   apply(d);
 }
 
+/* ===== รับแบบประกันที่ส่งมาจากเครื่องคำนวณเบี้ย (money-architecture-calculator) ทางลิงก์ #ma-import= ===== */
+function riderCoverFill(p){ const R=p.riders||[]; if(!R.length)return;
+  const pa=R.filter(r=>r.type==="PA"||r.type==="ACC").reduce((s,r)=>s+(r.type==="PA"?(CALC.PA_PLANS.find(x=>x.no===+r.plan)||{}).sa||0:num(r.sa)),0);
+  const hb=R.filter(r=>r.type==="HB").reduce((s,r)=>s+num(r.plan),0);
+  const med={ELITE:r=>num(r.plan),DHP:r=>String(r.plan).startsWith("5M")?5000000:1000000,DHL:()=>5000000,EXTRA:r=>({1:200000,2:200000,3:500000})[r.plan]||0};
+  const ipd=R.reduce((m,r)=>med[r.type]?Math.max(m,med[r.type](r)):m,0);
+  const opd=R.filter(r=>r.type==="OPD").reduce((s,r)=>s+num(r.plan),0);
+  if(pa&&!num(p.add))p.add=pa; if(hb&&!num(p.hb))p.hb=hb; if(ipd&&!num(p.ipdYear))p.ipdYear=ipd; if(opd&&!num(p.opd))p.opd=opd;}
+function importFromCalc(){
+  const m=location.hash.match(/ma-import=([^&]*)/); if(!m)return;
+  let d; try{d=JSON.parse(decodeURIComponent(m[1]));}catch(e){alert("อ่านข้อมูลจากเครื่องคำนวณไม่ได้");return;}
+  history.replaceState(null,"",location.pathname+location.search);
+  if(!d||!Array.isArray(d.policies)||!d.policies.length)return;
+  const c=d.client||{}, cur=S.client.name, has=S.policies.length>0;
+  if(has&&c.name&&cur&&cur!==c.name){
+    if(confirm(`เคสที่เปิดอยู่เป็นของ "${cur}"\nกด ตกลง = เริ่มเคสใหม่ของ "${c.name}"\nกด ยกเลิก = เพิ่มแบบประกันเข้าเคสของ "${cur}"`))S=blankCase();
+  }
+  if(c.name&&!S.client.name)S.client.name=c.name;
+  if(c.gender&&(!has||!S.client.name||S.client.name===c.name))S.client.gender=c.gender;
+  if(c.age!=null&&!num(S.client.age)&&!S.client.dob)S.client.age=c.age;
+  if(c.taxRate!=null&&!num(S.client.taxRate))S.client.taxRate=c.taxRate;
+  const n0=S.policies.length;
+  d.policies.forEach(p=>{const q={...blankPolicy(),...p,riders:(p.riders||[]).map(r=>({...r}))};riderCoverFill(q);S.policies.push(q);});
+  renderForms();recalc();autosave();
+  const tb=document.querySelector('#tabs button[data-t="t3"]'); if(tb)tb.click();
+  const n=S.policies.length-n0, nr=d.policies.reduce((s,p)=>s+(p.riders||[]).length,0);
+  setTimeout(()=>alert(`นำเข้าจากเครื่องคำนวณแล้ว: แบบหลัก ${d.policies.filter(p=>p.calcPlan).length} แบบ${nr?` · ส่วนควบ ${nr} สัญญา`:""}\nเบี้ยรายปี ระยะเวลา เงินคืน และทุนชีวิต คำนวณจากแบบประกันให้อัตโนมัติ\nตรวจ/แก้ได้ที่แท็บ 2 กรมธรรม์ที่มี`),50);
+}
+
 renderInsight();
 try{const s=localStorage.getItem("ma_review_autosave");if(s)apply(JSON.parse(s));else{renderForms();recalc();}}catch(e){renderForms();recalc();}
+importFromCalc();
+window.addEventListener("hashchange",importFromCalc);
 </script>
 </body>
 </html>
